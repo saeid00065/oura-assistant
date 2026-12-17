@@ -55,11 +55,32 @@ TOPICS: dict[str, str] = {
     "mental-health": 'sleep[tiab] AND (depression OR anxiety OR mood) AND intervention',
 }
 
+# Thin topics in the evidence engine: also accept observational and clinical-trial designs, because much of
+# the sleep-timing, sleep-duration, caffeine and screen evidence comes from cohorts. Design weight still ranks
+# them below meta-analyses and RCTs.
+BROAD_FILTERS = ('(meta-analysis[pt] OR systematic review[pt] OR randomized controlled trial[pt] OR '
+                 'practice guideline[pt] OR observational study[pt] OR clinical trial[pt] OR cohort studies[mh]) '
+                 'AND humans[mh] AND english[la] AND ("2006"[dp] : "3000"[dp])')
+TARGETED: list[tuple[str, str]] = [
+    ("caffeine", 'caffeine[tiab] AND (sleep[tiab] OR insomnia[tiab] OR "sleep quality")'),
+    ("alcohol", 'alcohol[tiab] AND (sleep[tiab] OR "heart rate variability"[tiab])'),
+    ("light", '("screen time" OR "screen use" OR smartphone OR "mobile phone" OR "blue light" OR "evening light" '
+              'OR "light at night" OR "electronic media" OR "media use") AND sleep[tiab]'),
+    ("circadian", '(bedtime[tiab] OR chronotype[tiab] OR "sleep timing" OR "night owl" OR eveningness OR "late sleep" '
+                  'OR "sleep midpoint") AND (health OR mood OR depression OR performance OR "sleep quality")'),
+    ("sleep-regularity", '("sleep regularity" OR "irregular sleep" OR "social jetlag" OR "sleep variability" '
+                         'OR "sleep schedule")'),
+    ("sleep-duration", '("short sleep" OR "sleep restriction" OR "sleep extension" OR "insufficient sleep" '
+                       'OR "sleep deprivation") AND (health OR mortality OR performance OR cognition OR mood)'),
+    ("steps", '("step count" OR "daily steps" OR "steps per day") AND (mortality OR health OR sleep)'),
+]
+
 LEVEL_BY_TYPE = [
     ({"Meta-Analysis", "Systematic Review", "Practice Guideline", "Guideline"}, "high"),
     ({"Randomized Controlled Trial"}, "moderate"),
 ]
-TYPE_LABEL = ["Meta-Analysis", "Systematic Review", "Practice Guideline", "Randomized Controlled Trial", "Review"]
+TYPE_LABEL = ["Meta-Analysis", "Systematic Review", "Practice Guideline", "Randomized Controlled Trial", "Clinical Trial",
+              "Observational Study", "Review"]
 
 
 # Every imported paper must be about the behaviours and outcomes this app works with.
@@ -91,8 +112,8 @@ class PubMed:
         resp.raise_for_status()
         return resp
 
-    def search(self, query: str, n: int) -> list[str]:
-        data = self._get("esearch.fcgi", {"db": "pubmed", "term": f"({query}) AND {FILTERS}", "retmax": n,
+    def search(self, query: str, n: int, filters: str = FILTERS) -> list[str]:
+        data = self._get("esearch.fcgi", {"db": "pubmed", "term": f"({query}) AND {filters}", "retmax": n,
                                           "sort": "relevance", "retmode": "json"}).json()
         return data["esearchresult"]["idlist"]
 
@@ -155,6 +176,10 @@ def import_library(db: Session, per_topic: int = 100, api_key: str | None = None
     for topic, query in TOPICS.items():
         topic_ids[topic] = pm.search(query, per_topic)
         log(f"  {topic}: {len(topic_ids[topic])} results")
+    for topic, query in TARGETED:
+        ids = pm.search(query, per_topic * 2, BROAD_FILTERS)
+        topic_ids[topic] = list(dict.fromkeys(topic_ids.get(topic, []) + ids))
+        log(f"  {topic} (targeted, incl. observational): {len(ids)} results")
     pmid_topics: dict[str, set[str]] = {}
     for topic, ids in topic_ids.items():
         for pmid in ids:

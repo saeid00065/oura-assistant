@@ -71,3 +71,45 @@ def test_supports_logic():
     assert supports(caffeine, flipped=True, effect="improve") is True   # avoiding caffeine helps -> supports limiting it
     assert supports(caffeine, flipped=False, effect="improve") is False
     assert supports(caffeine, flipped=False, effect="null") is None
+
+
+# --- recall expansion (round 5-9 audits) -------------------------------------------------------------
+
+@pytest.mark.parametrize("sentence,expected", [
+    ("Caffeine decreased sleep efficiency, sleep duration, slow-wave sleep (SWS) and REM sleep during daytime recovery sleep.",
+     ("caffeine", "worsen", True)),
+    ("Three weeks of screen time reduction showed small to medium effect sizes on depressive symptoms, stress, sleep quality, and well-being.",
+     ("evening_light", "improve", True)),
+    ("Shorter habitual sleep duration was associated with lower scores of performance-based tests of executive function.",
+     ("sleep_duration", "worsen", True)),
+    ("Melatonin supplementation significantly decreased Pittsburgh Sleep Quality Index (P = .007) compared with the placebo.",
+     ("melatonin", "improve", True)),
+    ("An earlier chronotype was associated with improved well-being (p = 0.002).",
+     ("sleep_timing", "improve", True)),
+    ("Parental supervision of bedtime screen use was associated with improved sleep health in school-aged children.",
+     ("evening_light", "improve", True)),
+    ("Social jetlag of 1-2 h was significantly associated with increased odds of depression.",
+     ("regularity", "worsen", True)),
+])
+def test_recall_expansion_claims(sentence, expected):
+    assert claim(sentence) == expected
+
+
+@pytest.mark.parametrize("sentence", [
+    "Plasma DHA was associated with earlier sleep timing and longer weekend sleep duration in Mexican adolescents.",
+    "The findings also suggest that sleep disturbances may place adolescents at an elevated risk of developing alcohol problems.",
+    "After adjustment for age, gender, alcohol intake, smoking status, and body mass index, having sleep problems trebled the risk of depression.",
+    "Total sleep time mediated the effects of sleep onset time and phase angle on sleep-related impairment.",
+    "Therefore, adjusting the work schedule with the morningness and eveningness characteristics of the workers may improve their mood alterations.",
+    "People at risk, as well as modifiable factors, such as mobile phone use, can be targeted with interventions to improve sleep hygiene.",
+    "An 8-week yoga program was not sufficient to improve heart rate variability.",
+    "Although women described digital CBTI as helpful, many indicated that insomnia therapy would be improved if it addressed their needs.",
+])
+def test_recall_expansion_rejections(sentence):
+    assert claim(sentence) is None
+
+
+def test_less_sleep_does_not_mean_less_screen():
+    s = "Late-night smartphone use was common, and 38.1% acknowledged less sleep."
+    found = [(c.id, flipped) for c, flipped in detect(s)]
+    assert ("evening_light", True) not in found
