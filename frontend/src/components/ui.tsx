@@ -139,9 +139,15 @@ export function Citation({ paper, compact = false }: { paper: Paper; compact?: b
         </p>
         {!compact && <p className="text-xs leading-relaxed text-slate-300">{paper.finding}</p>}
         <div className="flex flex-wrap gap-1.5 pt-1">
-          <Badge>{paper.study_type}</Badge>
-          <EvidenceBadge level={paper.evidence_level} />
-          {paper.sample_size && <Badge>n: {paper.sample_size}</Badge>}
+          {paper.source_type === 'expert_protocol' ? (
+            <Badge color="#c084fc">Expert protocol · not peer-reviewed</Badge>
+          ) : (
+            <>
+              <Badge>{paper.study_type}</Badge>
+              <EvidenceBadge level={paper.evidence_level} />
+              {paper.sample_size && <Badge>n: {paper.sample_size}</Badge>}
+            </>
+          )}
         </div>
       </div>
     </div>

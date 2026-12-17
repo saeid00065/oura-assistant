@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from . import analysis, auth, config, demo, ml, research, suggestions
+from . import analysis, auth, config, demo, ml, report, research, suggestions
 from .database import SessionLocal, get_db
 from .dataset import METRICS, build_daily_frame
 from .models import SyncRun, User
@@ -115,7 +115,7 @@ def oauth_login() -> RedirectResponse:
         raise HTTPException(400, "Oura OAuth is not configured on this server.")
     verifier, challenge = auth.new_pkce_pair()
     response = RedirectResponse(auth.authorize_url(make_state(), challenge))
-    response.set_cookie(PKCE_COOKIE, seal_pkce(verifier), max_age=600, httponly=True, samesite="lax",
+    response.set_cookie(PKCE_COOKIE, seal_pkce(verifier), max_age=1800, httponly=True, samesite="lax",
                         secure=config.COOKIE_SECURE, path="/api/auth")
     return response
 
@@ -224,12 +224,23 @@ def get_suggestions(user: CurrentUser, db: DB) -> list[dict[str, Any]]:
     return tips
 
 
+@app.get("/api/report")
+def personal_report(user: CurrentUser, db: DB) -> dict[str, Any]:
+    state = _require_data(db, user)
+    rep = report.build_report(state["df"], state["ml"], user.profile.age if user.profile else None)
+    slugs = {s for item in rep["plan"] + rep["findings"] for s in item.get("references", [])}
+    papers = research.by_slugs(db, slugs)
+    for item in rep["plan"] + rep["findings"]:
+        item["references"] = [papers[s] for s in item.get("references", []) if s in papers]
+    return rep
+
+
 # ------------------------------------------------------------------ research library (public)
 
 @app.get("/api/research")
 def research_papers(db: DB, q: str | None = None, topic: str | None = None,
-                    study_type: str | None = None) -> list[dict[str, Any]]:
-    return research.search(db, q, topic, study_type)
+                    study_type: str | None = None, source_type: str | None = None) -> list[dict[str, Any]]:
+    return research.search(db, q, topic, study_type, source_type)
 
 
 @app.get("/api/research/facets")
@@ -241,6 +252,8 @@ def research_facets(db: DB) -> dict[str, Any]:
             topics[t] = topics.get(t, 0) + 1
     return {
         "total": len(papers),
+        "peer_reviewed": sum(p["source_type"] == "peer_reviewed" for p in papers),
+        "expert_protocols": sum(p["source_type"] == "expert_protocol" for p in papers),
         "topics": sorted(topics.items(), key=lambda kv: -kv[1]),
         "study_types": sorted({p["study_type"] for p in papers}),
     }

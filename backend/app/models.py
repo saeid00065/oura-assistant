@@ -104,7 +104,10 @@ class ResearchPaper(Base):
     url: Mapped[str | None] = mapped_column(Text)
     study_type: Mapped[str] = mapped_column(String(64))  # meta-analysis, RCT, cohort, consensus...
     sample_size: Mapped[str | None] = mapped_column(String(64))
-    evidence_level: Mapped[str] = mapped_column(String(16))  # high | moderate | low
+    evidence_level: Mapped[str] = mapped_column(String(16))  # high | moderate | low | expert
+    # peer_reviewed: published study. expert_protocol: practitioner guidance (e.g. Huberman Lab),
+    # used for practical how-to steps and always labelled as not peer-reviewed.
+    source_type: Mapped[str] = mapped_column(String(32), default="peer_reviewed", server_default="peer_reviewed")
     topics: Mapped[list[str]] = mapped_column(JSON)
     finding: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

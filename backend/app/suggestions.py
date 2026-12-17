@@ -182,9 +182,10 @@ def generate(df: pd.DataFrame, ml: dict[str, Any], stats: dict[str, Any],
     if len(stress) >= 7 and stress.mean() > 120:
         add("medium", "Stress", "High daytime stress load",
             "Build short slow-breathing breaks into your day (5 minutes at about 6 breaths per minute). This "
-            "shifts the nervous system toward recovery and raises HRV.",
+            "shifts the nervous system toward recovery and raises HRV. For quick relief in the moment, try 1-3 "
+            "'physiological sighs': two inhales through the nose, then one long exhale (Huberman Lab).",
             f"14-day average {stress.mean():.0f} min of high stress per day.",
-            ["zaccaro2018", "ma2017"])
+            ["zaccaro2018", "ma2017", "hl_stress"])
 
     order = {"high": 0, "medium": 1, "low": 2}
     tips.sort(key=lambda t: order[t["priority"]])

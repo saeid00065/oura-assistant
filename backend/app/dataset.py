@@ -55,13 +55,25 @@ def _clock_hours(iso: str | None) -> float | None:
     return h + 24 if h < 15 else h
 
 
+MIN_MAIN_SLEEP_S = 3 * 3600
+
+
 def _pick_main_sleep(periods: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """The night's main sleep: the longest `long_sleep` period, else a `sleep` period of 3 h or more.
+
+    Short `sleep`, `late_nap` and `rest` periods are naps and must not count as the night.
+    """
     by_day: dict[str, dict[str, Any]] = {}
     for p in periods:
-        day = p.get("day")
-        if not day or p.get("type") not in (None, "long_sleep", "sleep"):
+        day, kind = p.get("day"), p.get("type")
+        duration = p.get("total_sleep_duration") or 0
+        if not day or kind not in (None, "long_sleep", "sleep"):
             continue
-        if day not in by_day or (p.get("total_sleep_duration") or 0) > (by_day[day].get("total_sleep_duration") or 0):
+        if kind != "long_sleep" and duration < MIN_MAIN_SLEEP_S:
+            continue
+        current = by_day.get(day)
+        rank = (kind == "long_sleep", duration)
+        if current is None or rank > (current.get("type") == "long_sleep", current.get("total_sleep_duration") or 0):
             by_day[day] = p
     return by_day
 

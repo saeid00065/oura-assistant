@@ -130,12 +130,13 @@ export interface Paper {
   url: string | null
   study_type: string
   sample_size: string | null
-  evidence_level: 'high' | 'moderate' | 'low'
+  evidence_level: 'high' | 'moderate' | 'low' | 'expert'
+  source_type: 'peer_reviewed' | 'expert_protocol'
   topics: string[]
   finding: string
 }
 
-export interface Facets { total: number; topics: [string, number][]; study_types: string[] }
+export interface Facets { total: number; peer_reviewed: number; expert_protocols: number; topics: [string, number][]; study_types: string[] }
 
 export interface Suggestion {
   priority: 'high' | 'medium' | 'low'
@@ -172,10 +173,52 @@ export const api = {
   dashboard: (days: number) => request<Dashboard>(`/api/dashboard?days=${days}`),
   models: () => request<Models>('/api/models'),
   suggestions: () => request<Suggestion[]>('/api/suggestions'),
-  research: (params: { q?: string; topic?: string; study_type?: string }) => {
+  report: () => request<Report>('/api/report'),
+  research: (params: { q?: string; topic?: string; study_type?: string; source_type?: string }) => {
     const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v) as [string, string][])
     return request<Paper[]>(`/api/research?${qs}`)
   },
   facets: () => request<Facets>('/api/research/facets'),
   sync: () => request<{ status: string; counts: Record<string, number>; error: string | null }>('/api/sync', { method: 'POST' }),
+}
+
+export interface Finding {
+  id: string
+  category: string
+  title: string
+  summary: string
+  confidence: 'high' | 'medium' | 'low'
+  p_value: Num
+  effect_size: Num
+  comparison?: { label_a: string; value_a: Num; n_a: number; label_b: string; value_b: Num; n_b: number; diff: Num; unit: string }
+  profile?: { label: string; best: Num; worst: Num; effect_size: Num; p_value: Num; format: 'clock' | 'hours' | 'number' }[]
+  references: Paper[]
+}
+
+export interface PlanItem {
+  id: string
+  rank: number
+  title: string
+  target: string
+  current: string
+  expected: string
+  expected_points: Num
+  why: string
+  steps: string[]
+  measure: string
+  references: Paper[]
+}
+
+export interface Report {
+  generated: string
+  period: { first_day: string; last_day: string; days: number }
+  headline: string
+  scorecard: { label: string; value: string; target: string; status: 'good' | 'watch' | 'bad'; note: string }[]
+  plan: PlanItem[]
+  experiment: { title: string; lever: string; duration_days: number; rule: string; success: string; note: string;
+    baseline: Record<string, Num> } | null
+  findings: Finding[]
+  trends: { metric: string; label: string; change: string; improving: boolean; recent: Num; previous: Num; p_value: Num }[]
+  forecast: { available?: boolean; prediction?: number; interval?: [number, number]; target_date?: string }
+  method: string
 }

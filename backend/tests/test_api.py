@@ -32,14 +32,18 @@ def test_seed_papers_are_complete():
     slugs = [p["slug"] for p in papers]
     assert len(slugs) == len(set(slugs))
     for p in papers:
-        assert p["doi"] and p["finding"] and p["topics"], p["slug"]
-        assert p["evidence_level"] in {"high", "moderate", "low"}
+        assert p["finding"] and p["topics"], p["slug"]
+        if p["source_type"] == "peer_reviewed":
+            assert p["doi"] and p["evidence_level"] in {"high", "moderate", "low"}, p["slug"]
+        else:
+            assert p["source_type"] == "expert_protocol" and p["url"] and p["evidence_level"] == "expert", p["slug"]
 
 
 def test_research_library_is_public(client):
     papers = client.get("/api/research").json()
     assert len(papers) >= 30
-    assert all(p["url"].startswith("https://doi.org/") for p in papers)
+    assert all(p["url"].startswith("https://doi.org/") for p in papers if p["source_type"] == "peer_reviewed")
+    assert any(p["source_type"] == "expert_protocol" for p in papers)
     assert [p["slug"] for p in client.get("/api/research", params={"topic": "caffeine"}).json()]
 
 
@@ -68,7 +72,7 @@ def test_suggestions_cite_papers(demo):
     assert tips
     for t in tips:
         assert t["references"], t["title"]
-        assert all(r["doi"] for r in t["references"])
+        assert all(r["doi"] or r["source_type"] == "expert_protocol" for r in t["references"])
 
 
 def test_users_are_isolated(demo):
@@ -124,3 +128,15 @@ def test_oauth_callback_rejects_missing_pkce(client):
 def test_new_collections_appear_in_dashboard(demo):
     kpis = {k["key"] for k in demo.get("/api/dashboard").json()["kpis"]}
     assert {"resilience_level", "vascular_age", "vo2_max"} <= kpis
+
+
+def test_personal_report(demo):
+    rep = demo.get("/api/report").json()
+    assert rep["headline"] and rep["scorecard"]
+    assert rep["findings"], "expected statistically tested findings on demo data"
+    for f in rep["findings"]:
+        assert f["confidence"] in {"high", "medium", "low"}
+    ranks = [p["rank"] for p in rep["plan"]]
+    assert ranks == sorted(ranks)
+    for p in rep["plan"]:
+        assert p["steps"] and p["target"] and p["references"]

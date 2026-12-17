@@ -58,7 +58,7 @@ def open_pkce(sealed: str | None) -> str | None:
     if not sealed:
         return None
     try:
-        return _pkce_serializer.loads(sealed, max_age=600)
+        return _pkce_serializer.loads(sealed, max_age=1800)
     except (BadSignature, SignatureExpired):
         return None
 
@@ -72,6 +72,6 @@ def check_state(state: str | None) -> bool:
     if not state:
         return False
     try:
-        return bool(_state_serializer.loads(state, max_age=600).get("oauth"))
+        return bool(_state_serializer.loads(state, max_age=1800).get("oauth"))
     except (BadSignature, SignatureExpired):
         return False

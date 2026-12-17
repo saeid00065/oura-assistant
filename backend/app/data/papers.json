@@ -13,7 +13,8 @@
   "topics": [
    "sleep-duration"
   ],
-  "finding": "Adults should sleep 7 or more hours per night regularly; less is associated with adverse health outcomes and impaired performance."
+  "finding": "Adults should sleep 7 or more hours per night regularly; less is associated with adverse health outcomes and impaired performance.",
+  "source_type": "peer_reviewed"
  },
  {
   "slug": "hirshkowitz2015",
@@ -29,7 +30,8 @@
   "topics": [
    "sleep-duration"
   ],
-  "finding": "Recommended sleep is 7-9 h for adults aged 18-64 and 7-8 h for those 65 and over."
+  "finding": "Recommended sleep is 7-9 h for adults aged 18-64 and 7-8 h for those 65 and over.",
+  "source_type": "peer_reviewed"
  },
  {
   "slug": "cappuccio2010",
@@ -46,7 +48,8 @@
    "sleep-duration",
    "longevity"
   ],
-  "finding": "Habitually short sleep was associated with a 12% higher risk of death compared with 7-8 h of sleep."
+  "finding": "Habitually short sleep was associated with a 12% higher risk of death compared with 7-8 h of sleep.",
+  "source_type": "peer_reviewed"
  },
  {
   "slug": "vandongen2003",
@@ -63,7 +66,8 @@
    "sleep-duration",
    "cognition"
   ],
-  "finding": "Two weeks of 6 h sleep per night produced cognitive deficits comparable to a full night without sleep, while subjects underestimated their own impairment."
+  "finding": "Two weeks of 6 h sleep per night produced cognitive deficits comparable to a full night without sleep, while subjects underestimated their own impairment.",
+  "source_type": "peer_reviewed"
  },
  {
   "slug": "prather2015",
@@ -80,7 +84,8 @@
    "sleep-duration",
    "immunity"
   ],
-  "finding": "People sleeping under 6 h were about 4.2-4.5 times more likely to develop a cold after virus exposure than those sleeping over 7 h."
+  "finding": "People sleeping under 6 h were about 4.2-4.5 times more likely to develop a cold after virus exposure than those sleeping over 7 h.",
+  "source_type": "peer_reviewed"
  },
  {
   "slug": "irwin2015",
@@ -97,7 +102,8 @@
    "immunity",
    "sleep-duration"
   ],
-  "finding": "Sleep loss activates inflammatory signalling and weakens immune responses, which raises the risk of infection and chronic disease."
+  "finding": "Sleep loss activates inflammatory signalling and weakens immune responses, which raises the risk of infection and chronic disease.",
+  "source_type": "peer_reviewed"
  },
  {
   "slug": "ohayon2017",
@@ -115,7 +121,8 @@
    "sleep-latency",
    "sleep-efficiency"
   ],
-  "finding": "Good sleep quality in adults means falling asleep within 30 minutes (15 or less is ideal), sleep efficiency of 85% or more, and few awakenings."
+  "finding": "Good sleep quality in adults means falling asleep within 30 minutes (15 or less is ideal), sleep efficiency of 85% or more, and few awakenings.",
+  "source_type": "peer_reviewed"
  },
  {
   "slug": "ohayon2004",
@@ -132,7 +139,8 @@
    "sleep-stages",
    "aging"
   ],
-  "finding": "Deep (slow-wave) sleep and sleep efficiency decline steadily with age, so stage targets should be judged against age-matched norms."
+  "finding": "Deep (slow-wave) sleep and sleep efficiency decline steadily with age, so stage targets should be judged against age-matched norms.",
+  "source_type": "peer_reviewed"
  },
  {
   "slug": "phillips2017",
@@ -149,7 +157,8 @@
    "sleep-regularity",
    "circadian"
   ],
-  "finding": "Irregular sleepers had circadian rhythms delayed by about 2.6 h and worse performance, independent of total sleep duration."
+  "finding": "Irregular sleepers had circadian rhythms delayed by about 2.6 h and worse performance, independent of total sleep duration.",
+  "source_type": "peer_reviewed"
  },
  {
   "slug": "windred2024",
@@ -166,7 +175,8 @@
    "sleep-regularity",
    "longevity"
   ],
-  "finding": "More regular sleep timing was associated with lower all-cause mortality, and regularity predicted risk better than duration."
+  "finding": "More regular sleep timing was associated with lower all-cause mortality, and regularity predicted risk better than duration.",
+  "source_type": "peer_reviewed"
  },
  {
   "slug": "drake2013",
@@ -183,7 +193,8 @@
    "caffeine",
    "sleep-latency"
   ],
-  "finding": "400 mg caffeine taken even 6 hours before bed reduced total sleep by more than 1 hour."
+  "finding": "400 mg caffeine taken even 6 hours before bed reduced total sleep by more than 1 hour.",
+  "source_type": "peer_reviewed"
  },
  {
   "slug": "chang2015",
@@ -201,7 +212,8 @@
    "sleep-latency",
    "circadian"
   ],
-  "finding": "Reading on a light-emitting device before bed delayed sleep onset, suppressed melatonin, reduced REM sleep and lowered next-morning alertness compared with a printed book."
+  "finding": "Reading on a light-emitting device before bed delayed sleep onset, suppressed melatonin, reduced REM sleep and lowered next-morning alertness compared with a printed book.",
+  "source_type": "peer_reviewed"
  },
  {
   "slug": "trauer2015",
@@ -219,7 +231,8 @@
    "sleep-latency",
    "sleep-efficiency"
   ],
-  "finding": "CBT-I (stimulus control, sleep restriction, sleep hygiene) shortened sleep onset latency by about 19 minutes and improved sleep efficiency by about 10%."
+  "finding": "CBT-I (stimulus control, sleep restriction, sleep hygiene) shortened sleep onset latency by about 19 minutes and improved sleep efficiency by about 10%.",
+  "source_type": "peer_reviewed"
  },
  {
   "slug": "okamoto2012",
@@ -236,7 +249,8 @@
    "environment",
    "sleep-stages"
   ],
-  "finding": "Warm bedroom conditions increase wakefulness and reduce slow-wave and REM sleep."
+  "finding": "Warm bedroom conditions increase wakefulness and reduce slow-wave and REM sleep.",
+  "source_type": "peer_reviewed"
  },
  {
   "slug": "ebrahim2013",
@@ -253,7 +267,8 @@
    "alcohol",
    "sleep-stages"
   ],
-  "finding": "Alcohol before bed disrupts the second half of the night and reduces REM sleep in a dose-dependent way."
+  "finding": "Alcohol before bed disrupts the second half of the night and reduces REM sleep in a dose-dependent way.",
+  "source_type": "peer_reviewed"
  },
  {
   "slug": "gardiner2023",
@@ -271,7 +286,8 @@
    "sleep-latency",
    "sleep-stages"
   ],
-  "finding": "Caffeine reduced total sleep by 45 min and sleep efficiency by 7%, and reduced deep sleep; a cup of coffee (107 mg) should be finished at least 8.8 h before bedtime."
+  "finding": "Caffeine reduced total sleep by 45 min and sleep efficiency by 7%, and reduced deep sleep; a cup of coffee (107 mg) should be finished at least 8.8 h before bedtime.",
+  "source_type": "peer_reviewed"
  },
  {
   "slug": "pietila2018",
@@ -289,7 +305,8 @@
    "hrv",
    "resting-heart-rate"
   ],
-  "finding": "Alcohol intake reduced overnight HRV and raised heart rate in a dose-dependent manner."
+  "finding": "Alcohol intake reduced overnight HRV and raised heart rate in a dose-dependent manner.",
+  "source_type": "peer_reviewed"
  },
  {
   "slug": "kredlow2015",
@@ -306,7 +323,8 @@
    "exercise",
    "sleep-quality"
   ],
-  "finding": "Both single sessions and regular exercise improve total sleep time, sleep efficiency, sleep onset latency and sleep quality."
+  "finding": "Both single sessions and regular exercise improve total sleep time, sleep efficiency, sleep onset latency and sleep quality.",
+  "source_type": "peer_reviewed"
  },
  {
   "slug": "stutz2019",
@@ -323,7 +341,8 @@
    "exercise",
    "sleep-latency"
   ],
-  "finding": "Evening exercise does not harm sleep in general, but vigorous exercise ending less than 1 hour before bed can delay sleep onset."
+  "finding": "Evening exercise does not harm sleep in general, but vigorous exercise ending less than 1 hour before bed can delay sleep onset.",
+  "source_type": "peer_reviewed"
  },
  {
   "slug": "fullagar2015",
@@ -341,7 +360,8 @@
    "sleep-duration",
    "recovery"
   ],
-  "finding": "Sleep loss impairs submaximal and endurance performance, mood and cognition, and alters metabolic and hormonal responses to exercise."
+  "finding": "Sleep loss impairs submaximal and endurance performance, mood and cognition, and alters metabolic and hormonal responses to exercise.",
+  "source_type": "peer_reviewed"
  },
  {
   "slug": "mah2011",
@@ -358,7 +378,8 @@
    "sleep-duration",
    "exercise"
   ],
-  "finding": "Extending sleep for several weeks improved sprint times, shooting accuracy, reaction time and mood."
+  "finding": "Extending sleep for several weeks improved sprint times, shooting accuracy, reaction time and mood.",
+  "source_type": "peer_reviewed"
  },
  {
   "slug": "kiviniemi2007",
@@ -376,7 +397,8 @@
    "training",
    "recovery"
   ],
-  "finding": "Scheduling hard sessions when HRV was normal and easy sessions when it dropped improved fitness more than a fixed training plan."
+  "finding": "Scheduling hard sessions when HRV was normal and easy sessions when it dropped improved fitness more than a fixed training plan.",
+  "source_type": "peer_reviewed"
  },
  {
   "slug": "plews2013",
@@ -394,7 +416,8 @@
    "training",
    "recovery"
   ],
-  "finding": "Rolling 7-day HRV averages relative to an individual baseline are a sensitive marker of fatigue and adaptation."
+  "finding": "Rolling 7-day HRV averages relative to an individual baseline are a sensitive marker of fatigue and adaptation.",
+  "source_type": "peer_reviewed"
  },
  {
   "slug": "shaffer2017",
@@ -410,7 +433,8 @@
   "topics": [
    "hrv"
   ],
-  "finding": "HRV varies widely between individuals and with age, so changes should be judged against a person's own baseline rather than population norms."
+  "finding": "HRV varies widely between individuals and with age, so changes should be judged against a person's own baseline rather than population norms.",
+  "source_type": "peer_reviewed"
  },
  {
   "slug": "smarr2020",
@@ -428,7 +452,8 @@
    "illness",
    "oura-validation"
   ],
-  "finding": "Finger-temperature data from a smart ring detected fever onset, often before symptoms were reported."
+  "finding": "Finger-temperature data from a smart ring detected fever onset, often before symptoms were reported.",
+  "source_type": "peer_reviewed"
  },
  {
   "slug": "mishra2020",
@@ -445,7 +470,8 @@
    "resting-heart-rate",
    "illness"
   ],
-  "finding": "Elevated resting heart rate relative to a personal baseline flagged infections days before symptoms appeared."
+  "finding": "Elevated resting heart rate relative to a personal baseline flagged infections days before symptoms appeared.",
+  "source_type": "peer_reviewed"
  },
  {
   "slug": "dezambotti2019",
@@ -462,7 +488,8 @@
    "oura-validation",
    "sleep-stages"
   ],
-  "finding": "The Oura Ring agreed well with lab polysomnography for total sleep and wake time, with less accuracy for individual sleep stages."
+  "finding": "The Oura Ring agreed well with lab polysomnography for total sleep and wake time, with less accuracy for individual sleep stages.",
+  "source_type": "peer_reviewed"
  },
  {
   "slug": "altini2021",
@@ -479,7 +506,8 @@
    "oura-validation",
    "sleep-stages"
   ],
-  "finding": "Combining accelerometer, HRV, temperature and circadian features gave 79% agreement with polysomnography for 4-stage sleep classification."
+  "finding": "Combining accelerometer, HRV, temperature and circadian features gave 79% agreement with polysomnography for 4-stage sleep classification.",
+  "source_type": "peer_reviewed"
  },
  {
   "slug": "paluch2022",
@@ -496,7 +524,8 @@
    "steps",
    "longevity"
   ],
-  "finding": "More daily steps were linked to progressively lower mortality, levelling off around 6,000-8,000 steps (age 60+) and 8,000-10,000 steps (under 60)."
+  "finding": "More daily steps were linked to progressively lower mortality, levelling off around 6,000-8,000 steps (age 60+) and 8,000-10,000 steps (under 60).",
+  "source_type": "peer_reviewed"
  },
  {
   "slug": "saintmaurice2020",
@@ -513,7 +542,8 @@
    "steps",
    "longevity"
   ],
-  "finding": "Taking 8,000 steps per day was associated with 51% lower mortality than 4,000 steps; step intensity mattered less than total steps."
+  "finding": "Taking 8,000 steps per day was associated with 51% lower mortality than 4,000 steps; step intensity mattered less than total steps.",
+  "source_type": "peer_reviewed"
  },
  {
   "slug": "dunstan2012",
@@ -530,7 +560,8 @@
    "sedentary",
    "metabolic"
   ],
-  "finding": "Two-minute walking breaks every 20 minutes lowered post-meal glucose and insulin compared with uninterrupted sitting."
+  "finding": "Two-minute walking breaks every 20 minutes lowered post-meal glucose and insulin compared with uninterrupted sitting.",
+  "source_type": "peer_reviewed"
  },
  {
   "slug": "zaccaro2018",
@@ -548,7 +579,8 @@
    "breathing",
    "hrv"
   ],
-  "finding": "Slow breathing (about 6 breaths per minute) increases HRV and parasympathetic activity and reduces anxiety and arousal."
+  "finding": "Slow breathing (about 6 breaths per minute) increases HRV and parasympathetic activity and reduces anxiety and arousal.",
+  "source_type": "peer_reviewed"
  },
  {
   "slug": "ma2017",
@@ -565,6 +597,146 @@
    "stress",
    "breathing"
   ],
-  "finding": "Eight weeks of diaphragmatic breathing training (about 4 breaths per minute) reduced negative affect and salivary cortisol and improved sustained attention."
+  "finding": "Eight weeks of diaphragmatic breathing training (about 4 breaths per minute) reduced negative affect and salivary cortisol and improved sustained attention.",
+  "source_type": "peer_reviewed"
+ },
+ {
+  "slug": "hl_sleep_toolkit",
+  "authors": "Huberman A (Huberman Lab)",
+  "year": 2021,
+  "title": "Toolkit for Sleep",
+  "journal": "Huberman Lab",
+  "citation": "Newsletter",
+  "doi": null,
+  "url": "https://www.hubermanlab.com/newsletter/toolkit-for-sleep",
+  "study_type": "Expert protocol",
+  "sample_size": null,
+  "evidence_level": "expert",
+  "source_type": "expert_protocol",
+  "topics": [
+   "light",
+   "circadian",
+   "sleep-regularity",
+   "caffeine",
+   "environment",
+   "alcohol"
+  ],
+  "finding": "Practical protocol: get outdoor light within 30-60 min of waking and again before sunset, keep a fixed wake time, avoid bright overhead light late at night, limit naps to under 90 min, keep the bedroom cool and dark, and avoid alcohol."
+ },
+ {
+  "slug": "hl_master_sleep",
+  "authors": "Huberman A (Huberman Lab)",
+  "year": 2021,
+  "title": "Master Your Sleep & Be More Alert When Awake",
+  "journal": "Huberman Lab",
+  "citation": "Podcast episode",
+  "doi": null,
+  "url": "https://www.hubermanlab.com/episode/master-your-sleep-and-be-more-alert-when-awake",
+  "study_type": "Expert protocol",
+  "sample_size": null,
+  "evidence_level": "expert",
+  "source_type": "expert_protocol",
+  "topics": [
+   "light",
+   "circadian",
+   "sleep-quality"
+  ],
+  "finding": "Explains how morning and evening light exposure set the circadian clock that times sleepiness and alertness."
+ },
+ {
+  "slug": "hl_light",
+  "authors": "Huberman A (Huberman Lab)",
+  "year": 2022,
+  "title": "Using Light (Sunlight, Blue Light & Red Light) to Optimize Health",
+  "journal": "Huberman Lab",
+  "citation": "Podcast episode",
+  "doi": null,
+  "url": "https://www.hubermanlab.com/episode/using-light-sunlight-blue-light-and-red-light-to-optimize-health",
+  "study_type": "Expert protocol",
+  "sample_size": null,
+  "evidence_level": "expert",
+  "source_type": "expert_protocol",
+  "topics": [
+   "light",
+   "circadian"
+  ],
+  "finding": "Covers how daytime bright light supports the body clock and mood, and why bright light at night disrupts it."
+ },
+ {
+  "slug": "hl_walker",
+  "authors": "Huberman A (Huberman Lab)",
+  "year": 2021,
+  "title": "Dr. Matt Walker: The Science & Practice of Perfecting Your Sleep",
+  "journal": "Huberman Lab",
+  "citation": "Podcast episode",
+  "doi": null,
+  "url": "https://www.hubermanlab.com/episode/dr-matthew-walker-the-science-and-practice-of-perfecting-your-sleep",
+  "study_type": "Expert protocol",
+  "sample_size": null,
+  "evidence_level": "expert",
+  "source_type": "expert_protocol",
+  "topics": [
+   "sleep-regularity",
+   "sleep-duration",
+   "caffeine",
+   "alcohol"
+  ],
+  "finding": "Interview with sleep researcher Matthew Walker on regular sleep timing, the long half-life of caffeine and how alcohol fragments sleep."
+ },
+ {
+  "slug": "hl_caffeine",
+  "authors": "Huberman A (Huberman Lab)",
+  "year": 2022,
+  "title": "Using Caffeine to Optimize Mental & Physical Performance",
+  "journal": "Huberman Lab",
+  "citation": "Podcast episode",
+  "doi": null,
+  "url": "https://www.hubermanlab.com/episode/using-caffeine-to-optimize-mental-and-physical-performance",
+  "study_type": "Expert protocol",
+  "sample_size": null,
+  "evidence_level": "expert",
+  "source_type": "expert_protocol",
+  "topics": [
+   "caffeine"
+  ],
+  "finding": "Discusses caffeine timing, including stopping intake roughly 8-10 hours before bedtime to protect sleep."
+ },
+ {
+  "slug": "hl_stress",
+  "authors": "Huberman A (Huberman Lab)",
+  "year": 2021,
+  "title": "Tools for Managing Stress & Anxiety",
+  "journal": "Huberman Lab",
+  "citation": "Podcast episode",
+  "doi": null,
+  "url": "https://www.hubermanlab.com/episode/tools-for-managing-stress-and-anxiety",
+  "study_type": "Expert protocol",
+  "sample_size": null,
+  "evidence_level": "expert",
+  "source_type": "expert_protocol",
+  "topics": [
+   "stress",
+   "breathing"
+  ],
+  "finding": "Describes fast breathing-based tools, such as the 'physiological sigh' (two inhales and a long exhale), for reducing stress in real time."
+ },
+ {
+  "slug": "hl_jetlag",
+  "authors": "Huberman A (Huberman Lab)",
+  "year": 2021,
+  "title": "How to Defeat Jet Lag, Shift Work & Sleeplessness",
+  "journal": "Huberman Lab",
+  "citation": "Podcast episode",
+  "doi": null,
+  "url": "https://www.hubermanlab.com/episode/find-your-temperature-minimum-to-defeat-jetlag-shift-work-and-sleeplessness",
+  "study_type": "Expert protocol",
+  "sample_size": null,
+  "evidence_level": "expert",
+  "source_type": "expert_protocol",
+  "topics": [
+   "circadian",
+   "light"
+  ],
+  "finding": "Explains shifting the body clock with timed light around the body-temperature minimum, relevant for late or shifted sleep schedules."
  }
 ]

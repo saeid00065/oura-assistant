@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Activity as ActivityIcon, BookOpen, BrainCircuit, HeartPulse, LayoutDashboard, Lightbulb, Loader2, Menu,
-  Moon, RefreshCw, Settings as SettingsIcon, Sparkles, X } from 'lucide-react'
+import { Activity as ActivityIcon, BookOpen, BrainCircuit, ClipboardList, HeartPulse, LayoutDashboard, Lightbulb, Loader2,
+  Menu, Moon, RefreshCw, Settings as SettingsIcon, Sparkles, X } from 'lucide-react'
 import { api, HttpError, type Me } from './api'
 import { useAsync } from './hooks'
 import { ErrorBox, Spinner } from './components/ui'
 import Login from './pages/Login'
 import Overview from './pages/Overview'
+import Report from './pages/Report'
 import Sleep from './pages/Sleep'
 import Recovery from './pages/Recovery'
 import Activity from './pages/Activity'
@@ -16,6 +17,7 @@ import Research from './pages/Research'
 import Settings from './pages/Settings'
 
 const NAV = [
+  { id: 'report', label: 'My Analysis & Plan', icon: ClipboardList },
   { id: 'overview', label: 'Today', icon: LayoutDashboard },
   { id: 'sleep', label: 'Sleep', icon: Moon },
   { id: 'recovery', label: 'Recovery', icon: HeartPulse },
@@ -48,7 +50,7 @@ export default function App() {
 }
 
 function Shell({ me, reloadMe, onSignedOut }: { me: Me; reloadMe: () => void; onSignedOut: () => void }) {
-  const [page, setPage] = useState('overview')
+  const [page, setPage] = useState('report')
   const [range, setRange] = useState(90)
   const [navOpen, setNavOpen] = useState(false)
   const [syncing, setSyncing] = useState(false)
@@ -58,6 +60,7 @@ function Shell({ me, reloadMe, onSignedOut }: { me: Me; reloadMe: () => void; on
   const dash = useAsync(() => (me.days ? api.dashboard(range) : Promise.resolve(null)), [range, version, me.days])
   const models = useAsync(() => (me.days ? api.models() : Promise.resolve(null)), [version, me.days])
   const tips = useAsync(() => (me.days ? api.suggestions() : Promise.resolve(null)), [version, me.days])
+  const report = useAsync(() => (me.days ? api.report() : Promise.resolve(null)), [version, me.days])
 
   const sync = async () => {
     setSyncing(true); setSyncMsg(null)
@@ -86,6 +89,10 @@ function Shell({ me, reloadMe, onSignedOut }: { me: Me; reloadMe: () => void; on
     if (!me.days) {
       return syncing ? <Spinner label="Downloading your Oura history… this can take a minute." />
         : <div className="py-16 text-center text-sm text-muted">No data yet. Press <b>Sync</b> to import your Oura history.</div>
+    }
+    if (page === 'report') {
+      if (report.error) return <ErrorBox error={report.error} />
+      return report.data ? <Report report={report.data} /> : <Spinner label="Analysing your data…" />
     }
     if (dash.error) return <ErrorBox error={dash.error} />
     if (!dash.data) return <Spinner />

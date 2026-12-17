@@ -11,6 +11,7 @@ export default function Research() {
   const [debounced, setDebounced] = useState('')
   const [topic, setTopic] = useState('')
   const [studyType, setStudyType] = useState('')
+  const [source, setSource] = useState('')
 
   useEffect(() => {
     const t = setTimeout(() => setDebounced(q), 250)
@@ -18,12 +19,12 @@ export default function Research() {
   }, [q])
 
   const facets = useAsync(() => api.facets(), [])
-  const papers = useAsync(() => api.research({ q: debounced, topic, study_type: studyType }), [debounced, topic, studyType])
+  const papers = useAsync(() => api.research({ q: debounced, topic, study_type: studyType, source_type: source }), [debounced, topic, studyType, source])
 
   return (
     <>
       <PageHeader title="Research Library"
-        subtitle={`${facets.data?.total ?? '…'} peer-reviewed studies behind every suggestion. All DOIs checked against Crossref.`} />
+        subtitle={`${facets.data?.peer_reviewed ?? '…'} peer-reviewed studies (DOIs checked against Crossref) and ${facets.data?.expert_protocols ?? '…'} expert protocols from Huberman Lab, labelled separately.`} />
 
       <div className="grid gap-4 lg:grid-cols-[260px_1fr]">
         <Card className="h-fit space-y-5">
@@ -31,6 +32,15 @@ export default function Research() {
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search title, author, finding…"
               className="w-full rounded-lg border border-line bg-panel-2 py-2 pl-9 pr-3 text-sm outline-none focus:border-sleep" />
+          </div>
+          <div>
+            <div className="mb-2 text-xs font-medium uppercase tracking-wider text-muted">Source</div>
+            <div className="flex flex-wrap gap-1.5">
+              {[['', 'All'], ['peer_reviewed', 'Peer-reviewed'], ['expert_protocol', 'Expert protocols']].map(([v, l]) => (
+                <button key={v} onClick={() => setSource(v)}
+                  className={`rounded-full px-2.5 py-1 text-xs ${source === v ? 'bg-sleep/20 text-sleep' : 'text-muted hover:text-slate-200'}`}>{l}</button>
+              ))}
+            </div>
           </div>
           <div>
             <div className="mb-2 text-xs font-medium uppercase tracking-wider text-muted">Topic</div>

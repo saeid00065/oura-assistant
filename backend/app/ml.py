@@ -151,6 +151,10 @@ def sleep_drivers(df: pd.DataFrame) -> dict[str, Any]:
         return {"available": False, "reason": f"Needs at least {MIN_TRAIN_DAYS} nights of data (have {len(X)})."}
 
     best, comparison, _ = _cross_validate(X, y)
+    if (comparison[best]["r2"] or 0) < 0.05:
+        return {"available": False, "reason": (
+            "Your daytime behaviour doesn't predict your sleep score reliably yet (out-of-sample "
+            f"R² {comparison[best]['r2']:.2f}), so drivers aren't shown. See the personal analysis instead.")}
     model = _models()[best].fit(X, y)
     perm = permutation_importance(model, X, y, n_repeats=15, random_state=0, scoring="r2")
     drivers = []

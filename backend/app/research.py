@@ -17,7 +17,7 @@ def to_dict(p: ResearchPaper) -> dict[str, Any]:
         "slug": p.slug, "title": p.title, "authors": p.authors, "year": p.year, "journal": p.journal,
         "citation": p.citation, "doi": p.doi, "url": p.url or (f"https://doi.org/{p.doi}" if p.doi else None),
         "study_type": p.study_type, "sample_size": p.sample_size, "evidence_level": p.evidence_level,
-        "topics": p.topics, "finding": p.finding,
+        "topics": p.topics, "finding": p.finding, "source_type": p.source_type,
     }
 
 
@@ -35,7 +35,7 @@ def seed(db: Session) -> int:
 
 
 def search(db: Session, q: str | None = None, topic: str | None = None,
-           study_type: str | None = None) -> list[dict[str, Any]]:
+           study_type: str | None = None, source_type: str | None = None) -> list[dict[str, Any]]:
     stmt = select(ResearchPaper).order_by(ResearchPaper.year.desc(), ResearchPaper.slug)
     if q:
         like = f"%{q}%"
@@ -43,6 +43,8 @@ def search(db: Session, q: str | None = None, topic: str | None = None,
                               ResearchPaper.finding.ilike(like), ResearchPaper.journal.ilike(like)))
     if study_type:
         stmt = stmt.where(ResearchPaper.study_type == study_type)
+    if source_type:
+        stmt = stmt.where(ResearchPaper.source_type == source_type)
     papers = [to_dict(p) for p in db.scalars(stmt)]
     # JSON-array filtering differs between SQLite and PostgreSQL, so filter topics in Python.
     return [p for p in papers if topic in p["topics"]] if topic else papers
