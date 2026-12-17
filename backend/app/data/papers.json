@@ -1,0 +1,570 @@
+[
+ {
+  "slug": "watson2015",
+  "authors": "Watson NF, Badr MS, Belenky G, et al.",
+  "year": 2015,
+  "title": "Recommended Amount of Sleep for a Healthy Adult: A Joint Consensus Statement of the American Academy of Sleep Medicine and Sleep Research Society",
+  "journal": "Sleep",
+  "citation": "38(6), 843-844",
+  "doi": "10.5665/sleep.4716",
+  "study_type": "Consensus statement",
+  "sample_size": "Expert panel, 5,314 articles reviewed",
+  "evidence_level": "high",
+  "topics": [
+   "sleep-duration"
+  ],
+  "finding": "Adults should sleep 7 or more hours per night regularly; less is associated with adverse health outcomes and impaired performance."
+ },
+ {
+  "slug": "hirshkowitz2015",
+  "authors": "Hirshkowitz M, Whiton K, Albert SM, et al.",
+  "year": 2015,
+  "title": "National Sleep Foundation's sleep time duration recommendations: methodology and results summary",
+  "journal": "Sleep Health",
+  "citation": "1(1), 40-43",
+  "doi": "10.1016/j.sleh.2014.12.010",
+  "study_type": "Consensus statement",
+  "sample_size": "Expert panel",
+  "evidence_level": "high",
+  "topics": [
+   "sleep-duration"
+  ],
+  "finding": "Recommended sleep is 7-9 h for adults aged 18-64 and 7-8 h for those 65 and over."
+ },
+ {
+  "slug": "cappuccio2010",
+  "authors": "Cappuccio FP, D'Elia L, Strazzullo P, Miller MA",
+  "year": 2010,
+  "title": "Sleep duration and all-cause mortality: a systematic review and meta-analysis of prospective studies",
+  "journal": "Sleep",
+  "citation": "33(5), 585-592",
+  "doi": "10.1093/sleep/33.5.585",
+  "study_type": "Meta-analysis",
+  "sample_size": "1,382,999 participants, 16 cohorts",
+  "evidence_level": "high",
+  "topics": [
+   "sleep-duration",
+   "longevity"
+  ],
+  "finding": "Habitually short sleep was associated with a 12% higher risk of death compared with 7-8 h of sleep."
+ },
+ {
+  "slug": "vandongen2003",
+  "authors": "Van Dongen HPA, Maislin G, Mullington JM, Dinges DF",
+  "year": 2003,
+  "title": "The cumulative cost of additional wakefulness: dose-response effects on neurobehavioral functions and sleep physiology from chronic sleep restriction and total sleep deprivation",
+  "journal": "Sleep",
+  "citation": "26(2), 117-126",
+  "doi": "10.1093/sleep/26.2.117",
+  "study_type": "Randomized controlled trial",
+  "sample_size": "48 adults",
+  "evidence_level": "high",
+  "topics": [
+   "sleep-duration",
+   "cognition"
+  ],
+  "finding": "Two weeks of 6 h sleep per night produced cognitive deficits comparable to a full night without sleep, while subjects underestimated their own impairment."
+ },
+ {
+  "slug": "prather2015",
+  "authors": "Prather AA, Janicki-Deverts D, Hall MH, Cohen S",
+  "year": 2015,
+  "title": "Behaviorally Assessed Sleep and Susceptibility to the Common Cold",
+  "journal": "Sleep",
+  "citation": "38(9), 1353-1359",
+  "doi": "10.5665/sleep.4968",
+  "study_type": "Experimental cohort",
+  "sample_size": "164 adults",
+  "evidence_level": "moderate",
+  "topics": [
+   "sleep-duration",
+   "immunity"
+  ],
+  "finding": "People sleeping under 6 h were about 4.2-4.5 times more likely to develop a cold after virus exposure than those sleeping over 7 h."
+ },
+ {
+  "slug": "irwin2015",
+  "authors": "Irwin MR",
+  "year": 2015,
+  "title": "Why sleep is important for health: a psychoneuroimmunology perspective",
+  "journal": "Annual Review of Psychology",
+  "citation": "66, 143-172",
+  "doi": "10.1146/annurev-psych-010213-115205",
+  "study_type": "Review",
+  "sample_size": null,
+  "evidence_level": "moderate",
+  "topics": [
+   "immunity",
+   "sleep-duration"
+  ],
+  "finding": "Sleep loss activates inflammatory signalling and weakens immune responses, which raises the risk of infection and chronic disease."
+ },
+ {
+  "slug": "ohayon2017",
+  "authors": "Ohayon M, Wickwire EM, Hirshkowitz M, et al.",
+  "year": 2017,
+  "title": "National Sleep Foundation's sleep quality recommendations: first report",
+  "journal": "Sleep Health",
+  "citation": "3(1), 6-19",
+  "doi": "10.1016/j.sleh.2016.11.006",
+  "study_type": "Consensus statement",
+  "sample_size": "Expert panel",
+  "evidence_level": "high",
+  "topics": [
+   "sleep-quality",
+   "sleep-latency",
+   "sleep-efficiency"
+  ],
+  "finding": "Good sleep quality in adults means falling asleep within 30 minutes (15 or less is ideal), sleep efficiency of 85% or more, and few awakenings."
+ },
+ {
+  "slug": "ohayon2004",
+  "authors": "Ohayon MM, Carskadon MA, Guilleminault C, Vitiello MV",
+  "year": 2004,
+  "title": "Meta-analysis of quantitative sleep parameters from childhood to old age in healthy individuals: developing normative sleep values across the human lifespan",
+  "journal": "Sleep",
+  "citation": "27(7), 1255-1273",
+  "doi": "10.1093/sleep/27.7.1255",
+  "study_type": "Meta-analysis",
+  "sample_size": "3,577 subjects, 65 studies",
+  "evidence_level": "high",
+  "topics": [
+   "sleep-stages",
+   "aging"
+  ],
+  "finding": "Deep (slow-wave) sleep and sleep efficiency decline steadily with age, so stage targets should be judged against age-matched norms."
+ },
+ {
+  "slug": "phillips2017",
+  "authors": "Phillips AJK, Clerx WM, O'Brien CS, et al.",
+  "year": 2017,
+  "title": "Irregular sleep/wake patterns are associated with poorer academic performance and delayed circadian and sleep/wake timing",
+  "journal": "Scientific Reports",
+  "citation": "7, 3216",
+  "doi": "10.1038/s41598-017-03171-4",
+  "study_type": "Observational cohort",
+  "sample_size": "61 students, 30 days",
+  "evidence_level": "moderate",
+  "topics": [
+   "sleep-regularity",
+   "circadian"
+  ],
+  "finding": "Irregular sleepers had circadian rhythms delayed by about 2.6 h and worse performance, independent of total sleep duration."
+ },
+ {
+  "slug": "windred2024",
+  "authors": "Windred DP, Burns AC, Lane JM, et al.",
+  "year": 2024,
+  "title": "Sleep regularity is a stronger predictor of mortality risk than sleep duration: A prospective cohort study",
+  "journal": "Sleep",
+  "citation": "47(1), zsad253",
+  "doi": "10.1093/sleep/zsad253",
+  "study_type": "Prospective cohort",
+  "sample_size": "60,977 UK Biobank participants",
+  "evidence_level": "high",
+  "topics": [
+   "sleep-regularity",
+   "longevity"
+  ],
+  "finding": "More regular sleep timing was associated with lower all-cause mortality, and regularity predicted risk better than duration."
+ },
+ {
+  "slug": "drake2013",
+  "authors": "Drake C, Roehrs T, Shambroom J, Roth T",
+  "year": 2013,
+  "title": "Caffeine effects on sleep taken 0, 3, or 6 hours before going to bed",
+  "journal": "Journal of Clinical Sleep Medicine",
+  "citation": "9(11), 1195-1200",
+  "doi": "10.5664/jcsm.3170",
+  "study_type": "Randomized controlled trial",
+  "sample_size": "12 adults",
+  "evidence_level": "moderate",
+  "topics": [
+   "caffeine",
+   "sleep-latency"
+  ],
+  "finding": "400 mg caffeine taken even 6 hours before bed reduced total sleep by more than 1 hour."
+ },
+ {
+  "slug": "chang2015",
+  "authors": "Chang AM, Aeschbach D, Duffy JF, Czeisler CA",
+  "year": 2015,
+  "title": "Evening use of light-emitting eReaders negatively affects sleep, circadian timing, and next-morning alertness",
+  "journal": "PNAS",
+  "citation": "112(4), 1232-1237",
+  "doi": "10.1073/pnas.1418490112",
+  "study_type": "Randomized crossover trial",
+  "sample_size": "12 adults",
+  "evidence_level": "moderate",
+  "topics": [
+   "light",
+   "sleep-latency",
+   "circadian"
+  ],
+  "finding": "Reading on a light-emitting device before bed delayed sleep onset, suppressed melatonin, reduced REM sleep and lowered next-morning alertness compared with a printed book."
+ },
+ {
+  "slug": "trauer2015",
+  "authors": "Trauer JM, Qian MY, Doyle JS, Rajaratnam SMW, Cunnington D",
+  "year": 2015,
+  "title": "Cognitive Behavioral Therapy for Chronic Insomnia: A Systematic Review and Meta-analysis",
+  "journal": "Annals of Internal Medicine",
+  "citation": "163(3), 191-204",
+  "doi": "10.7326/M14-2841",
+  "study_type": "Meta-analysis",
+  "sample_size": "1,162 participants, 20 RCTs",
+  "evidence_level": "high",
+  "topics": [
+   "insomnia",
+   "sleep-latency",
+   "sleep-efficiency"
+  ],
+  "finding": "CBT-I (stimulus control, sleep restriction, sleep hygiene) shortened sleep onset latency by about 19 minutes and improved sleep efficiency by about 10%."
+ },
+ {
+  "slug": "okamoto2012",
+  "authors": "Okamoto-Mizuno K, Mizuno K",
+  "year": 2012,
+  "title": "Effects of thermal environment on sleep and circadian rhythm",
+  "journal": "Journal of Physiological Anthropology",
+  "citation": "31, 14",
+  "doi": "10.1186/1880-6805-31-14",
+  "study_type": "Review",
+  "sample_size": null,
+  "evidence_level": "moderate",
+  "topics": [
+   "environment",
+   "sleep-stages"
+  ],
+  "finding": "Warm bedroom conditions increase wakefulness and reduce slow-wave and REM sleep."
+ },
+ {
+  "slug": "ebrahim2013",
+  "authors": "Ebrahim IO, Shapiro CM, Williams AJ, Fenwick PB",
+  "year": 2013,
+  "title": "Alcohol and sleep I: effects on normal sleep",
+  "journal": "Alcoholism: Clinical and Experimental Research",
+  "citation": "37(4), 539-549",
+  "doi": "10.1111/acer.12006",
+  "study_type": "Systematic review",
+  "sample_size": "27 studies",
+  "evidence_level": "high",
+  "topics": [
+   "alcohol",
+   "sleep-stages"
+  ],
+  "finding": "Alcohol before bed disrupts the second half of the night and reduces REM sleep in a dose-dependent way."
+ },
+ {
+  "slug": "gardiner2023",
+  "authors": "Gardiner C, Weakley J, Burke LM, et al.",
+  "year": 2023,
+  "title": "The effect of caffeine on subsequent sleep: A systematic review and meta-analysis",
+  "journal": "Sleep Medicine Reviews",
+  "citation": "69, 101764",
+  "doi": "10.1016/j.smrv.2023.101764",
+  "study_type": "Meta-analysis",
+  "sample_size": "24 studies",
+  "evidence_level": "high",
+  "topics": [
+   "caffeine",
+   "sleep-latency",
+   "sleep-stages"
+  ],
+  "finding": "Caffeine reduced total sleep by 45 min and sleep efficiency by 7%, and reduced deep sleep; a cup of coffee (107 mg) should be finished at least 8.8 h before bedtime."
+ },
+ {
+  "slug": "pietila2018",
+  "authors": "Pietilä J, Helander E, Korhonen I, et al.",
+  "year": 2018,
+  "title": "Acute Effect of Alcohol Intake on Cardiovascular Autonomic Regulation During the First Hours of Sleep in a Large Real-World Sample of Finnish Employees: Observational Study",
+  "journal": "JMIR Mental Health",
+  "citation": "5(1), e23",
+  "doi": "10.2196/mental.9519",
+  "study_type": "Observational study",
+  "sample_size": "4,098 adults",
+  "evidence_level": "moderate",
+  "topics": [
+   "alcohol",
+   "hrv",
+   "resting-heart-rate"
+  ],
+  "finding": "Alcohol intake reduced overnight HRV and raised heart rate in a dose-dependent manner."
+ },
+ {
+  "slug": "kredlow2015",
+  "authors": "Kredlow MA, Capozzoli MC, Hearon BA, Calkins AW, Otto MW",
+  "year": 2015,
+  "title": "The effects of physical activity on sleep: a meta-analytic review",
+  "journal": "Journal of Behavioral Medicine",
+  "citation": "38(3), 427-449",
+  "doi": "10.1007/s10865-015-9617-6",
+  "study_type": "Meta-analysis",
+  "sample_size": "66 studies",
+  "evidence_level": "high",
+  "topics": [
+   "exercise",
+   "sleep-quality"
+  ],
+  "finding": "Both single sessions and regular exercise improve total sleep time, sleep efficiency, sleep onset latency and sleep quality."
+ },
+ {
+  "slug": "stutz2019",
+  "authors": "Stutz J, Eiholzer R, Spengler CM",
+  "year": 2019,
+  "title": "Effects of Evening Exercise on Sleep in Healthy Participants: A Systematic Review and Meta-Analysis",
+  "journal": "Sports Medicine",
+  "citation": "49(2), 269-287",
+  "doi": "10.1007/s40279-018-1015-0",
+  "study_type": "Meta-analysis",
+  "sample_size": "23 studies",
+  "evidence_level": "high",
+  "topics": [
+   "exercise",
+   "sleep-latency"
+  ],
+  "finding": "Evening exercise does not harm sleep in general, but vigorous exercise ending less than 1 hour before bed can delay sleep onset."
+ },
+ {
+  "slug": "fullagar2015",
+  "authors": "Fullagar HHK, Skorski S, Duffield R, et al.",
+  "year": 2015,
+  "title": "Sleep and athletic performance: the effects of sleep loss on exercise performance, and physiological and cognitive responses to exercise",
+  "journal": "Sports Medicine",
+  "citation": "45(2), 161-186",
+  "doi": "10.1007/s40279-014-0260-0",
+  "study_type": "Systematic review",
+  "sample_size": null,
+  "evidence_level": "moderate",
+  "topics": [
+   "exercise",
+   "sleep-duration",
+   "recovery"
+  ],
+  "finding": "Sleep loss impairs submaximal and endurance performance, mood and cognition, and alters metabolic and hormonal responses to exercise."
+ },
+ {
+  "slug": "mah2011",
+  "authors": "Mah CD, Mah KE, Kezirian EJ, Dement WC",
+  "year": 2011,
+  "title": "The effects of sleep extension on the athletic performance of collegiate basketball players",
+  "journal": "Sleep",
+  "citation": "34(7), 943-950",
+  "doi": "10.5665/SLEEP.1132",
+  "study_type": "Intervention study",
+  "sample_size": "11 athletes",
+  "evidence_level": "low",
+  "topics": [
+   "sleep-duration",
+   "exercise"
+  ],
+  "finding": "Extending sleep for several weeks improved sprint times, shooting accuracy, reaction time and mood."
+ },
+ {
+  "slug": "kiviniemi2007",
+  "authors": "Kiviniemi AM, Hautala AJ, Kinnunen H, Tulppo MP",
+  "year": 2007,
+  "title": "Endurance training guided individually by daily heart rate variability measurements",
+  "journal": "European Journal of Applied Physiology",
+  "citation": "101(6), 743-751",
+  "doi": "10.1007/s00421-007-0552-2",
+  "study_type": "Randomized controlled trial",
+  "sample_size": "26 men",
+  "evidence_level": "moderate",
+  "topics": [
+   "hrv",
+   "training",
+   "recovery"
+  ],
+  "finding": "Scheduling hard sessions when HRV was normal and easy sessions when it dropped improved fitness more than a fixed training plan."
+ },
+ {
+  "slug": "plews2013",
+  "authors": "Plews DJ, Laursen PB, Stanley J, Kilding AE, Buchheit M",
+  "year": 2013,
+  "title": "Training adaptation and heart rate variability in elite endurance athletes: opening the door to effective monitoring",
+  "journal": "Sports Medicine",
+  "citation": "43(9), 773-781",
+  "doi": "10.1007/s40279-013-0071-8",
+  "study_type": "Review",
+  "sample_size": null,
+  "evidence_level": "moderate",
+  "topics": [
+   "hrv",
+   "training",
+   "recovery"
+  ],
+  "finding": "Rolling 7-day HRV averages relative to an individual baseline are a sensitive marker of fatigue and adaptation."
+ },
+ {
+  "slug": "shaffer2017",
+  "authors": "Shaffer F, Ginsberg JP",
+  "year": 2017,
+  "title": "An Overview of Heart Rate Variability Metrics and Norms",
+  "journal": "Frontiers in Public Health",
+  "citation": "5, 258",
+  "doi": "10.3389/fpubh.2017.00258",
+  "study_type": "Review",
+  "sample_size": null,
+  "evidence_level": "moderate",
+  "topics": [
+   "hrv"
+  ],
+  "finding": "HRV varies widely between individuals and with age, so changes should be judged against a person's own baseline rather than population norms."
+ },
+ {
+  "slug": "smarr2020",
+  "authors": "Smarr BL, Aschbacher K, Fisher SM, et al.",
+  "year": 2020,
+  "title": "Feasibility of continuous fever monitoring using wearable devices",
+  "journal": "Scientific Reports",
+  "citation": "10, 21640",
+  "doi": "10.1038/s41598-020-78355-6",
+  "study_type": "Prospective cohort",
+  "sample_size": "50 people with COVID-19 (Oura Ring)",
+  "evidence_level": "moderate",
+  "topics": [
+   "temperature",
+   "illness",
+   "oura-validation"
+  ],
+  "finding": "Finger-temperature data from a smart ring detected fever onset, often before symptoms were reported."
+ },
+ {
+  "slug": "mishra2020",
+  "authors": "Mishra T, Wang M, Metwally AA, et al.",
+  "year": 2020,
+  "title": "Pre-symptomatic detection of COVID-19 from smartwatch data",
+  "journal": "Nature Biomedical Engineering",
+  "citation": "4, 1208-1220",
+  "doi": "10.1038/s41551-020-00640-6",
+  "study_type": "Prospective cohort",
+  "sample_size": "5,262 participants",
+  "evidence_level": "moderate",
+  "topics": [
+   "resting-heart-rate",
+   "illness"
+  ],
+  "finding": "Elevated resting heart rate relative to a personal baseline flagged infections days before symptoms appeared."
+ },
+ {
+  "slug": "dezambotti2019",
+  "authors": "de Zambotti M, Rosas L, Colrain IM, Baker FC",
+  "year": 2019,
+  "title": "The Sleep of the Ring: Comparison of the ŌURA Sleep Tracker Against Polysomnography",
+  "journal": "Behavioral Sleep Medicine",
+  "citation": "17(2), 124-136",
+  "doi": "10.1080/15402002.2017.1300587",
+  "study_type": "Validation study",
+  "sample_size": "41 adolescents and young adults",
+  "evidence_level": "moderate",
+  "topics": [
+   "oura-validation",
+   "sleep-stages"
+  ],
+  "finding": "The Oura Ring agreed well with lab polysomnography for total sleep and wake time, with less accuracy for individual sleep stages."
+ },
+ {
+  "slug": "altini2021",
+  "authors": "Altini M, Kinnunen H",
+  "year": 2021,
+  "title": "The Promise of Sleep: A Multi-Sensor Approach for Accurate Sleep Stage Detection Using the Oura Ring",
+  "journal": "Sensors",
+  "citation": "21(13), 4302",
+  "doi": "10.3390/s21134302",
+  "study_type": "Validation study",
+  "sample_size": "106 participants, 440 nights",
+  "evidence_level": "moderate",
+  "topics": [
+   "oura-validation",
+   "sleep-stages"
+  ],
+  "finding": "Combining accelerometer, HRV, temperature and circadian features gave 79% agreement with polysomnography for 4-stage sleep classification."
+ },
+ {
+  "slug": "paluch2022",
+  "authors": "Paluch AE, Bajpai S, Bassett DR, et al.",
+  "year": 2022,
+  "title": "Daily steps and all-cause mortality: a meta-analysis of 15 international cohorts",
+  "journal": "The Lancet Public Health",
+  "citation": "7(3), e219-e228",
+  "doi": "10.1016/S2468-2667(21)00302-9",
+  "study_type": "Meta-analysis",
+  "sample_size": "47,471 adults, 15 cohorts",
+  "evidence_level": "high",
+  "topics": [
+   "steps",
+   "longevity"
+  ],
+  "finding": "More daily steps were linked to progressively lower mortality, levelling off around 6,000-8,000 steps (age 60+) and 8,000-10,000 steps (under 60)."
+ },
+ {
+  "slug": "saintmaurice2020",
+  "authors": "Saint-Maurice PF, Troiano RP, Bassett DR, et al.",
+  "year": 2020,
+  "title": "Association of Daily Step Count and Step Intensity With Mortality Among US Adults",
+  "journal": "JAMA",
+  "citation": "323(12), 1151-1160",
+  "doi": "10.1001/jama.2020.1382",
+  "study_type": "Prospective cohort",
+  "sample_size": "4,840 adults",
+  "evidence_level": "high",
+  "topics": [
+   "steps",
+   "longevity"
+  ],
+  "finding": "Taking 8,000 steps per day was associated with 51% lower mortality than 4,000 steps; step intensity mattered less than total steps."
+ },
+ {
+  "slug": "dunstan2012",
+  "authors": "Dunstan DW, Kingwell BA, Larsen R, et al.",
+  "year": 2012,
+  "title": "Breaking up prolonged sitting reduces postprandial glucose and insulin responses",
+  "journal": "Diabetes Care",
+  "citation": "35(5), 976-983",
+  "doi": "10.2337/dc11-1931",
+  "study_type": "Randomized crossover trial",
+  "sample_size": "19 adults",
+  "evidence_level": "moderate",
+  "topics": [
+   "sedentary",
+   "metabolic"
+  ],
+  "finding": "Two-minute walking breaks every 20 minutes lowered post-meal glucose and insulin compared with uninterrupted sitting."
+ },
+ {
+  "slug": "zaccaro2018",
+  "authors": "Zaccaro A, Piarulli A, Laurino M, et al.",
+  "year": 2018,
+  "title": "How Breath-Control Can Change Your Life: A Systematic Review on Psycho-Physiological Correlates of Slow Breathing",
+  "journal": "Frontiers in Human Neuroscience",
+  "citation": "12, 353",
+  "doi": "10.3389/fnhum.2018.00353",
+  "study_type": "Systematic review",
+  "sample_size": "15 studies",
+  "evidence_level": "moderate",
+  "topics": [
+   "stress",
+   "breathing",
+   "hrv"
+  ],
+  "finding": "Slow breathing (about 6 breaths per minute) increases HRV and parasympathetic activity and reduces anxiety and arousal."
+ },
+ {
+  "slug": "ma2017",
+  "authors": "Ma X, Yue ZQ, Gong ZQ, et al.",
+  "year": 2017,
+  "title": "The Effect of Diaphragmatic Breathing on Attention, Negative Affect and Stress in Healthy Adults",
+  "journal": "Frontiers in Psychology",
+  "citation": "8, 874",
+  "doi": "10.3389/fpsyg.2017.00874",
+  "study_type": "Randomized controlled trial",
+  "sample_size": "40 adults",
+  "evidence_level": "moderate",
+  "topics": [
+   "stress",
+   "breathing"
+  ],
+  "finding": "Eight weeks of diaphragmatic breathing training (about 4 breaths per minute) reduced negative affect and salivary cortisol and improved sustained attention."
+ }
+]

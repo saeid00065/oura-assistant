@@ -1,0 +1,262 @@
+"""FastAPI application: multi-user Oura sync, analytics, ML, suggestions and research library."""
+
+import threading
+from collections import OrderedDict
+from contextlib import asynccontextmanager
+from typing import Annotated, Any
+
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from . import analysis, auth, config, demo, ml, research, suggestions
+from .database import SessionLocal, get_db
+from .dataset import METRICS, build_daily_frame
+from .models import SyncRun, User
+from .oura_client import OuraAuthError
+from .security import SESSION_COOKIE, check_state, make_session, make_state, read_session
+from .sync import sync_user
+
+
+def run_migrations() -> None:
+    from alembic import command
+    from alembic.config import Config
+
+    command.upgrade(Config(str(config.BASE_DIR / "alembic.ini")), "head")
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    run_migrations()
+    with SessionLocal() as db:
+        research.seed(db)
+    yield
+
+
+app = FastAPI(title="Oura Assistant API", version="0.2.0", lifespan=lifespan)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[config.FRONTEND_URL],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+DB = Annotated[Session, Depends(get_db)]
+
+
+# ------------------------------------------------------------------ sessions
+
+def current_user(request: Request, db: DB) -> User:
+    user_id = read_session(request.cookies.get(SESSION_COOKIE))
+    user = db.get(User, user_id) if user_id else None
+    if not user:
+        raise HTTPException(401, "Not signed in")
+    return user
+
+
+CurrentUser = Annotated[User, Depends(current_user)]
+
+
+def _set_session(response: Response, user: User) -> None:
+    response.set_cookie(SESSION_COOKIE, make_session(user.id), max_age=config.SESSION_MAX_AGE,
+                        httponly=True, samesite="lax", secure=config.COOKIE_SECURE)
+
+
+# ------------------------------------------------------------------ analytics cache
+
+# Per-user model results, recomputed only when that user's data changes.
+_cache: "OrderedDict[int, dict[str, Any]]" = OrderedDict()
+CACHE_USERS = 64
+
+
+_locks: dict[int, threading.Lock] = {}
+_locks_guard = threading.Lock()
+
+
+def _state(db: Session, user: User) -> dict[str, Any]:
+    # The dashboard fires several requests at once; train each user's models only once.
+    with _locks_guard:
+        lock = _locks.setdefault(user.id, threading.Lock())
+    with lock:
+        entry = _cache.get(user.id)
+        if not entry or entry["version"] != user.data_version:
+            df = build_daily_frame(db, user.id)
+            entry = {"version": user.data_version, "df": df, "ml": ml.run_all(df) if len(df) else {}}
+            _cache[user.id] = entry
+        _cache.move_to_end(user.id)
+        while len(_cache) > CACHE_USERS:
+            evicted, _ = _cache.popitem(last=False)
+            _locks.pop(evicted, None)
+    return entry
+
+
+def _require_data(db: Session, user: User) -> dict[str, Any]:
+    state = _state(db, user)
+    if state["df"].empty:
+        raise HTTPException(404, "No data yet. Sync your Oura account to get started.")
+    return state
+
+
+# ------------------------------------------------------------------ auth
+
+@app.get("/api/auth/config")
+def auth_config() -> dict[str, bool]:
+    return {"oauth": auth.oauth_configured(), "personal_token": bool(config.OURA_ACCESS_TOKEN)}
+
+
+@app.get("/api/auth/login")
+def oauth_login() -> RedirectResponse:
+    if not auth.oauth_configured():
+        raise HTTPException(400, "Oura OAuth is not configured on this server.")
+    return RedirectResponse(auth.authorize_url(make_state()))
+
+
+@app.get("/api/auth/callback")
+def oauth_callback(db: DB, code: str | None = None, state: str | None = None, error: str | None = None):
+    if error or not code or not check_state(state):
+        return RedirectResponse(f"{config.FRONTEND_URL}/?auth_error={error or 'invalid_state'}")
+    user = auth.login_with_code(db, code)
+    response = RedirectResponse(f"{config.FRONTEND_URL}/?connected=1")
+    _set_session(response, user)
+    return response
+
+
+@app.post("/api/auth/personal-token")
+def personal_token_login(db: DB, response: Response) -> dict[str, Any]:
+    if not config.OURA_ACCESS_TOKEN:
+        raise HTTPException(400, "OURA_ACCESS_TOKEN is not set on this server.")
+    try:
+        user = auth.login_with_personal_token(db)
+    except OuraAuthError as exc:
+        raise HTTPException(401, str(exc)) from exc
+    _set_session(response, user)
+    return {"ok": True}
+
+
+@app.post("/api/auth/demo")
+def demo_login(db: DB, response: Response) -> dict[str, Any]:
+    user = demo.create_demo_user(db)
+    _set_session(response, user)
+    return {"ok": True}
+
+
+@app.post("/api/auth/logout")
+def logout(response: Response) -> dict[str, bool]:
+    response.delete_cookie(SESSION_COOKIE)
+    return {"ok": True}
+
+
+@app.delete("/api/me")
+def delete_account(user: CurrentUser, db: DB, response: Response) -> dict[str, bool]:
+    """Permanently delete the user and all their Oura data."""
+    _cache.pop(user.id, None)
+    db.delete(user)
+    db.commit()
+    response.delete_cookie(SESSION_COOKIE)
+    return {"ok": True}
+
+
+# ------------------------------------------------------------------ data
+
+@app.get("/api/me")
+def me(user: CurrentUser, db: DB) -> dict[str, Any]:
+    df = _state(db, user)["df"]
+    conn = user.connection
+    last_run = db.scalar(select(SyncRun).where(SyncRun.user_id == user.id).order_by(SyncRun.id.desc()))
+    return {
+        "id": user.id,
+        "email": user.email,
+        "is_demo": user.is_demo,
+        "connected": conn is not None,
+        "last_sync": (conn.last_sync_at.isoformat() if conn and conn.last_sync_at else None),
+        "last_sync_status": last_run.status if last_run else None,
+        "last_sync_error": conn.last_sync_error if conn else None,
+        "days": int(len(df)),
+        "first_day": df.index.min().date().isoformat() if len(df) else None,
+        "last_day": df.index.max().date().isoformat() if len(df) else None,
+        "age": user.profile.age if user.profile else None,
+        "metrics": {k: {"label": v[0], "unit": v[1]} for k, v in METRICS.items()},
+    }
+
+
+@app.post("/api/sync")
+def run_sync(user: CurrentUser, db: DB, days: int | None = Query(None, ge=1, le=3650)) -> dict[str, Any]:
+    if user.is_demo:
+        raise HTTPException(400, "Demo accounts use sample data. Sign in with Oura to sync real data.")
+    try:
+        run = sync_user(db, user, days)
+    except OuraAuthError as exc:
+        raise HTTPException(401, str(exc)) from exc
+    return {"status": run.status, "counts": run.counts, "error": run.error}
+
+
+@app.get("/api/dashboard")
+def dashboard(user: CurrentUser, db: DB, days: int = Query(90, ge=7, le=3650)) -> dict[str, Any]:
+    df = _require_data(db, user)["df"]
+    win = analysis.window(df, days)
+    return {
+        "kpis": analysis.overview(df),
+        "timeseries": analysis.timeseries(win),
+        "sleep": analysis.sleep_stats(win),
+        "weekday": analysis.weekday_pattern(win),
+        "correlations": analysis.correlations(win),
+    }
+
+
+@app.get("/api/models")
+def models(user: CurrentUser, db: DB) -> dict[str, Any]:
+    return _require_data(db, user)["ml"]
+
+
+@app.get("/api/suggestions")
+def get_suggestions(user: CurrentUser, db: DB) -> list[dict[str, Any]]:
+    state = _require_data(db, user)
+    df = state["df"]
+    age = user.profile.age if user.profile else None
+    tips = suggestions.generate(df, state["ml"], analysis.sleep_stats(analysis.window(df, 30)), age)
+    papers = research.by_slugs(db, {slug for t in tips for slug in t["references"]})
+    for t in tips:
+        t["references"] = [papers[s] for s in t["references"] if s in papers]
+    return tips
+
+
+# ------------------------------------------------------------------ research library (public)
+
+@app.get("/api/research")
+def research_papers(db: DB, q: str | None = None, topic: str | None = None,
+                    study_type: str | None = None) -> list[dict[str, Any]]:
+    return research.search(db, q, topic, study_type)
+
+
+@app.get("/api/research/facets")
+def research_facets(db: DB) -> dict[str, Any]:
+    papers = research.search(db)
+    topics: dict[str, int] = {}
+    for p in papers:
+        for t in p["topics"]:
+            topics[t] = topics.get(t, 0) + 1
+    return {
+        "total": len(papers),
+        "topics": sorted(topics.items(), key=lambda kv: -kv[1]),
+        "study_types": sorted({p["study_type"] for p in papers}),
+    }
+
+
+@app.get("/api/health")
+def health(db: DB) -> dict[str, Any]:
+    db.scalar(select(func.count(User.id)))  # proves the database is reachable
+    return {"ok": True}
+
+
+# Serve the built dashboard (frontend/dist) when present, so one server runs everything.
+if config.FRONTEND_DIST.exists():
+    app.mount("/assets", StaticFiles(directory=config.FRONTEND_DIST / "assets"), name="assets")
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def spa(path: str) -> FileResponse:
+        file = config.FRONTEND_DIST / path
+        return FileResponse(file if path and file.is_file() else config.FRONTEND_DIST / "index.html")

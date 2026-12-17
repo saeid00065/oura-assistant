@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --color-bg: #0b0f17;
+  --color-panel: #121826;
+  --color-panel-2: #182033;
+  --color-line: #243049;
+  --color-muted: #8b97b0;
+  --color-readiness: #2dd4bf;
+  --color-sleep: #818cf8;
+  --color-activity: #fbbf24;
+  --color-hrv: #34d399;
+  --color-heart: #f87171;
+  --color-temp: #fb923c;
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  background: var(--color-bg);
+  color: #e6ebf5;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.recharts-cartesian-grid line {
+  stroke: var(--color-line);
+}
+
+.recharts-text {
+  fill: var(--color-muted);
+  font-size: 11px;
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: var(--color-line); border-radius: 4px; }
