@@ -140,3 +140,26 @@ def test_personal_report(demo):
     assert ranks == sorted(ranks)
     for p in rep["plan"]:
         assert p["steps"] and p["target"] and p["references"]
+
+
+def test_pubmed_parser():
+    from app.pubmed import parse_articles
+
+    xml = """<PubmedArticleSet><PubmedArticle><MedlineCitation><PMID>123</PMID><Article>
+      <Journal><JournalIssue><Volume>9</Volume><Issue>2</Issue><PubDate><Year>2020</Year></PubDate></JournalIssue>
+      <Title>Sleep Journal</Title></Journal><ArticleTitle>Sleep and things.</ArticleTitle>
+      <Pagination><MedlinePgn>1-10</MedlinePgn></Pagination>
+      <Abstract><AbstractText Label="RESULTS">It helped.</AbstractText></Abstract>
+      <AuthorList><Author><LastName>Doe</LastName><Initials>J</Initials></Author></AuthorList>
+      <PublicationTypeList><PublicationType>Meta-Analysis</PublicationType></PublicationTypeList>
+      </Article></MedlineCitation><PubmedData><ArticleIdList><ArticleId IdType="doi">10.1/x</ArticleId></ArticleIdList>
+      </PubmedData></PubmedArticle></PubmedArticleSet>"""
+    [p] = parse_articles(xml)
+    assert p["pmid"] == "123" and p["title"] == "Sleep and things" and p["year"] == 2020
+    assert p["doi"] == "10.1/x" and p["evidence_level"] == "high" and p["citation"] == "9(2), 1-10"
+    assert p["abstract"] == "RESULTS: It helped."
+
+
+def test_research_pagination(client):
+    page = client.get("/api/research", params={"limit": 5}).json()
+    assert len(page) == 5 and page[0]["curated"]

@@ -12,6 +12,7 @@ export default function Research() {
   const [topic, setTopic] = useState('')
   const [studyType, setStudyType] = useState('')
   const [source, setSource] = useState('')
+  const [limit, setLimit] = useState(50)
 
   useEffect(() => {
     const t = setTimeout(() => setDebounced(q), 250)
@@ -19,12 +20,12 @@ export default function Research() {
   }, [q])
 
   const facets = useAsync(() => api.facets(), [])
-  const papers = useAsync(() => api.research({ q: debounced, topic, study_type: studyType, source_type: source }), [debounced, topic, studyType, source])
+  const papers = useAsync(() => api.research({ q: debounced, topic, study_type: studyType, source_type: source, limit }), [debounced, topic, studyType, source, limit])
 
   return (
     <>
       <PageHeader title="Research Library"
-        subtitle={`${facets.data?.peer_reviewed ?? '…'} peer-reviewed studies (DOIs checked against Crossref) and ${facets.data?.expert_protocols ?? '…'} expert protocols from Huberman Lab, labelled separately.`} />
+        subtitle={`${facets.data?.total.toLocaleString() ?? '…'} sources: ${facets.data?.peer_reviewed.toLocaleString() ?? '…'} peer-reviewed studies (PubMed meta-analyses, systematic reviews, RCTs and guidelines) and ${facets.data?.expert_protocols ?? '…'} Huberman Lab expert protocols, labelled separately. ${facets.data?.curated ?? '…'} hand-verified sources are cited by your plan.`} />
 
       <div className="grid gap-4 lg:grid-cols-[260px_1fr]">
         <Card className="h-fit space-y-5">
@@ -68,6 +69,11 @@ export default function Research() {
           {papers.error && <ErrorBox error={papers.error} />}
           {papers.loading && !papers.data ? <Spinner /> : papers.data?.map((p) => <Citation key={p.slug} paper={p} />)}
           {papers.data?.length === 0 && <Card><p className="text-sm text-muted">No studies match these filters.</p></Card>}
+          {papers.data && papers.data.length >= limit && (
+            <button onClick={() => setLimit((l) => l + 50)} className="w-full rounded-xl border border-line py-2 text-sm text-muted hover:text-slate-200">
+              {papers.loading ? 'Loading…' : 'Load more'}
+            </button>
+          )}
         </div>
       </div>
     </>

@@ -137,7 +137,7 @@ export function Citation({ paper, compact = false }: { paper: Paper; compact?: b
         <p className="text-xs text-muted">
           {paper.authors} ({paper.year}). <i>{paper.journal}</i>, {paper.citation}
         </p>
-        {!compact && <p className="text-xs leading-relaxed text-slate-300">{paper.finding}</p>}
+        {!compact && paper.finding && <p className="text-xs leading-relaxed text-slate-300">{paper.finding}</p>}
         <div className="flex flex-wrap gap-1.5 pt-1">
           {paper.source_type === 'expert_protocol' ? (
             <Badge color="#c084fc">Expert protocol · not peer-reviewed</Badge>
@@ -146,6 +146,8 @@ export function Citation({ paper, compact = false }: { paper: Paper; compact?: b
               <Badge>{paper.study_type}</Badge>
               <EvidenceBadge level={paper.evidence_level} />
               {paper.sample_size && <Badge>n: {paper.sample_size}</Badge>}
+              {paper.curated && <Badge color="#2dd4bf">verified · used in your plan</Badge>}
+              {paper.pmid && <Badge>PMID {paper.pmid}</Badge>}
             </>
           )}
         </div>

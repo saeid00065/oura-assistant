@@ -238,9 +238,10 @@ def personal_report(user: CurrentUser, db: DB) -> dict[str, Any]:
 # ------------------------------------------------------------------ research library (public)
 
 @app.get("/api/research")
-def research_papers(db: DB, q: str | None = None, topic: str | None = None,
-                    study_type: str | None = None, source_type: str | None = None) -> list[dict[str, Any]]:
-    return research.search(db, q, topic, study_type, source_type)
+def research_papers(db: DB, q: str | None = None, topic: str | None = None, study_type: str | None = None,
+                    source_type: str | None = None, limit: int = Query(50, ge=1, le=500),
+                    offset: int = Query(0, ge=0)) -> list[dict[str, Any]]:
+    return research.search(db, q, topic, study_type, source_type, limit, offset)
 
 
 @app.get("/api/research/facets")
@@ -254,6 +255,7 @@ def research_facets(db: DB) -> dict[str, Any]:
         "total": len(papers),
         "peer_reviewed": sum(p["source_type"] == "peer_reviewed" for p in papers),
         "expert_protocols": sum(p["source_type"] == "expert_protocol" for p in papers),
+        "curated": sum(p["curated"] for p in papers),
         "topics": sorted(topics.items(), key=lambda kv: -kv[1]),
         "study_types": sorted({p["study_type"] for p in papers}),
     }

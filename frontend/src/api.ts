@@ -133,10 +133,12 @@ export interface Paper {
   evidence_level: 'high' | 'moderate' | 'low' | 'expert'
   source_type: 'peer_reviewed' | 'expert_protocol'
   topics: string[]
-  finding: string
+  finding: string | null
+  curated: boolean
+  pmid: string | null
 }
 
-export interface Facets { total: number; peer_reviewed: number; expert_protocols: number; topics: [string, number][]; study_types: string[] }
+export interface Facets { total: number; peer_reviewed: number; expert_protocols: number; curated: number; topics: [string, number][]; study_types: string[] }
 
 export interface Suggestion {
   priority: 'high' | 'medium' | 'low'
@@ -174,8 +176,8 @@ export const api = {
   models: () => request<Models>('/api/models'),
   suggestions: () => request<Suggestion[]>('/api/suggestions'),
   report: () => request<Report>('/api/report'),
-  research: (params: { q?: string; topic?: string; study_type?: string; source_type?: string }) => {
-    const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v) as [string, string][])
+  research: (params: { q?: string; topic?: string; study_type?: string; source_type?: string; limit?: number }) => {
+    const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v).map(([k, v]) => [k, String(v)]))
     return request<Paper[]>(`/api/research?${qs}`)
   },
   facets: () => request<Facets>('/api/research/facets'),

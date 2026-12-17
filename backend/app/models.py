@@ -92,6 +92,7 @@ class ResearchPaper(Base):
     """Peer-reviewed study that suggestions cite."""
 
     __tablename__ = "research_papers"
+    __table_args__ = (UniqueConstraint("pmid", name="uq_research_papers_pmid"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     slug: Mapped[str] = mapped_column(String(64), unique=True)
@@ -109,5 +110,11 @@ class ResearchPaper(Base):
     # used for practical how-to steps and always labelled as not peer-reviewed.
     source_type: Mapped[str] = mapped_column(String(32), default="peer_reviewed", server_default="peer_reviewed")
     topics: Mapped[list[str]] = mapped_column(JSON)
-    finding: Mapped[str] = mapped_column(Text)
+    # Hand-written summary for curated sources; imported papers have none (see abstract).
+    finding: Mapped[str | None] = mapped_column(Text)
+    # Curated sources are verified by hand and cited by suggestions; imported ones form the searchable library.
+    curated: Mapped[bool] = mapped_column(Boolean, default=True, server_default="1")
+    pmid: Mapped[str | None] = mapped_column(String(16))
+    abstract: Mapped[str | None] = mapped_column(Text)
+    publication_types: Mapped[list[str] | None] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

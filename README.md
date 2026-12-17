@@ -85,3 +85,13 @@ Add an entry to `backend/app/data/papers.json` (slug, authors, year, title, jour
 - Models are trained per user. Data is never pooled across users.
 - Users can delete their account and all of their data from the Account page.
 - Demo accounts are removed automatically after 24 hours.
+
+## Growing the research library
+
+The Research Library holds the curated sources (hand-verified, cited by the plan) plus thousands of papers imported straight from PubMed: meta-analyses, systematic reviews, randomized controlled trials and practice guidelines across 23 health topics.
+
+```bash
+cd backend && uv run python -m app.pubmed --per-topic 120      # add --api-key <NCBI key> for faster imports
+```
+
+Re-running the import refreshes existing papers. Edit the topic queries in `backend/app/pubmed.py`.
