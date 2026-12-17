@@ -1,5 +1,13 @@
-"""Sign in with Oura (OAuth2), token storage and refresh."""
+"""Sign in with Oura (OAuth2 authorization-code flow with PKCE), token storage and refresh.
 
+Follows https://cloud.ouraring.com/docs/authentication. Refresh tokens are
+single-use, so refreshing is serialised and the new refresh token is always stored.
+"""
+
+import base64
+import hashlib
+import secrets
+import threading
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlencode
 
@@ -9,34 +17,51 @@ from sqlalchemy.orm import Session
 
 from . import config
 from .models import OuraConnection, User, UserProfile
-from .oura_client import OuraClient
+from .oura_client import USER_AGENT, OuraAuthError, OuraClient
 from .security import decrypt, encrypt
 
 AUTHORIZE_URL = "https://cloud.ouraring.com/oauth/authorize"
 TOKEN_URL = "https://api.ouraring.com/oauth/token"
+
+_refresh_lock = threading.Lock()
 
 
 def oauth_configured() -> bool:
     return bool(config.OURA_CLIENT_ID and config.OURA_CLIENT_SECRET)
 
 
-def authorize_url(state: str) -> str:
+def new_pkce_pair() -> tuple[str, str]:
+    """Return (code_verifier, code_challenge) per RFC 7636, S256 method."""
+    verifier = secrets.token_urlsafe(64)[:96]
+    challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("=")
+    return verifier, challenge
+
+
+def authorize_url(state: str, code_challenge: str) -> str:
     params = {
         "response_type": "code",
         "client_id": config.OURA_CLIENT_ID,
         "redirect_uri": config.OURA_REDIRECT_URI,
-        "scope": config.OURA_SCOPES,
         "state": state,
+        "code_challenge": code_challenge,
+        "code_challenge_method": "S256",
     }
+    # Leaving scope out requests every scope enabled on the Oura application.
+    if config.OURA_SCOPES:
+        params["scope"] = config.OURA_SCOPES
     return f"{AUTHORIZE_URL}?{urlencode(params)}"
 
 
 def _token_request(data: dict) -> dict:
     resp = httpx.post(
         TOKEN_URL,
-        data={**data, "client_id": config.OURA_CLIENT_ID, "client_secret": config.OURA_CLIENT_SECRET},
+        data=data,
+        auth=(config.OURA_CLIENT_ID, config.OURA_CLIENT_SECRET),
+        headers={"User-Agent": USER_AGENT},
         timeout=30,
     )
+    if resp.status_code in (400, 401):
+        raise OuraAuthError(f"Oura token request failed ({resp.status_code}): {resp.text[:200]}")
     resp.raise_for_status()
     return resp.json()
 
@@ -72,32 +97,30 @@ def _upsert_user(db: Session, access_token: str) -> User:
     return user
 
 
-def login_with_code(db: Session, code: str) -> User:
-    payload = _token_request(
-        {"grant_type": "authorization_code", "code": code, "redirect_uri": config.OURA_REDIRECT_URI})
+def login_with_code(db: Session, code: str, code_verifier: str) -> User:
+    payload = _token_request({
+        "grant_type": "authorization_code",
+        "code": code,
+        "redirect_uri": config.OURA_REDIRECT_URI,
+        "code_verifier": code_verifier,
+    })
     user = _upsert_user(db, payload["access_token"])
     _save_tokens(user, payload)
     db.commit()
     return user
 
 
-def login_with_personal_token(db: Session) -> User:
-    """Development shortcut using OURA_ACCESS_TOKEN from the server's .env."""
-    user = _upsert_user(db, config.OURA_ACCESS_TOKEN)
-    _save_tokens(user, {"access_token": config.OURA_ACCESS_TOKEN})
-    db.commit()
-    return user
-
-
 def access_token(db: Session, user: User) -> str | None:
-    conn = user.connection
-    if not conn:
-        return None
-    if conn.expires_at is None or datetime.now(timezone.utc) < conn.expires_at.replace(tzinfo=timezone.utc):
-        return decrypt(conn.access_token_enc)
-    if not (conn.refresh_token_enc and oauth_configured()):
-        return None
-    _save_tokens(user, _token_request(
-        {"grant_type": "refresh_token", "refresh_token": decrypt(conn.refresh_token_enc)}))
-    db.commit()
-    return decrypt(user.connection.access_token_enc)
+    with _refresh_lock:
+        db.refresh(user)
+        conn = user.connection
+        if not conn:
+            return None
+        if conn.expires_at is None or datetime.now(timezone.utc) < conn.expires_at.replace(tzinfo=timezone.utc):
+            return decrypt(conn.access_token_enc)
+        if not (conn.refresh_token_enc and oauth_configured()):
+            return None
+        _save_tokens(user, _token_request(
+            {"grant_type": "refresh_token", "refresh_token": decrypt(conn.refresh_token_enc)}))
+        db.commit()
+        return decrypt(user.connection.access_token_enc)

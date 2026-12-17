@@ -31,7 +31,8 @@ def generate(days: int = 180, seed: int = 7) -> dict[str, list[dict]]:
     sick_start = days - 70
     out: dict[str, list[dict]] = {k: [] for k in
                                   ("daily_sleep", "daily_readiness", "daily_activity", "sleep",
-                                   "daily_stress", "daily_spo2")}
+                                   "daily_stress", "daily_spo2", "daily_resilience",
+                                   "daily_cardiovascular_age", "vO2_max", "workout")}
 
     fatigue = 0.0
     prev_high_min = 30.0
@@ -133,6 +134,27 @@ def generate(days: int = 180, seed: int = 7) -> dict[str, list[dict]]:
             "spo2_percentage": {"average": round(_clip(97.2 - 0.8 * sick + rng.normal(0, 0.5), 90, 100), 1)},
             "breathing_disturbance_index": int(_clip(4 + 6 * sick + rng.normal(0, 2), 0, 40)),
         })
+        resilience = int(_clip(round(3.2 - 0.4 * fatigue - 1.5 * sick + rng.normal(0, 0.4)), 1, 5))
+        out["daily_resilience"].append({
+            "id": f"demo-res-{ds}", "day": ds,
+            "level": ["limited", "adequate", "solid", "strong", "exceptional"][resilience - 1],
+            "contributors": {"sleep_recovery": _score(sleep_score), "daytime_recovery": _score(recovery_min / 3),
+                             "stress": _score(stress_min / 3)},
+        })
+        if i % 7 == 0:
+            out["daily_cardiovascular_age"].append({
+                "id": f"demo-cva-{ds}", "day": ds, "vascular_age": int(round(34 - i / 90 + rng.normal(0, 0.6))),
+                "pulse_wave_velocity": round(6.8 + rng.normal(0, 0.1), 2)})
+            out["vO2_max"].append({
+                "id": f"demo-vo2-{ds}", "day": ds, "timestamp": f"{ds}T08:00:00+04:00",
+                "vo2_max": int(round(42 + i / 60 + rng.normal(0, 0.5)))})
+        if training:
+            w_start = datetime.combine(day, datetime.min.time(), TZ) + timedelta(hours=18)
+            out["workout"].append({
+                "id": f"demo-w-{ds}", "day": ds, "activity": "running", "intensity": "hard",
+                "calories": round(high_min * 11, 1), "distance": round(high_min * 160, 1), "label": None,
+                "source": "autodetected", "start_datetime": w_start.isoformat(),
+                "end_datetime": (w_start + timedelta(minutes=high_min)).isoformat()})
         prev_high_min, prev_activity_score = high_min, activity_score
     return out
 

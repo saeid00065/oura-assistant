@@ -26,10 +26,9 @@ SESSION_MAX_AGE = 60 * 60 * 24 * 30
 OURA_CLIENT_ID = os.getenv("OURA_CLIENT_ID", "").strip()
 OURA_CLIENT_SECRET = os.getenv("OURA_CLIENT_SECRET", "").strip()
 OURA_REDIRECT_URI = os.getenv("OURA_REDIRECT_URI", "http://localhost:8000/api/auth/callback")
-OURA_SCOPES = os.getenv("OURA_SCOPES", "email personal daily heartrate workout session spo2Daily")
-
-# Development shortcut: sign in as yourself with a personal access token instead of OAuth.
-OURA_ACCESS_TOKEN = os.getenv("OURA_ACCESS_TOKEN", "").strip()
+# Space-separated scopes. Empty (the default) requests every scope enabled on the Oura application,
+# which avoids mismatches between scope names in Oura's docs (e.g. "spo2" vs "spo2Daily").
+OURA_SCOPES = os.getenv("OURA_SCOPES", "").strip()
 
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
 FRONTEND_DIST = BASE_DIR.parent / "frontend" / "dist"

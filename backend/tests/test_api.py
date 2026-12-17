@@ -83,3 +83,44 @@ def test_delete_account(client):
     c.post("/api/auth/demo")
     assert c.delete("/api/me").status_code == 200
     assert c.get("/api/me").status_code == 401
+
+
+def test_pkce_pair_matches_rfc7636():
+    import base64
+    import hashlib
+
+    from app.auth import new_pkce_pair
+
+    verifier, challenge = new_pkce_pair()
+    assert 43 <= len(verifier) <= 128
+    expected = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("=")
+    assert challenge == expected
+
+
+def test_oauth_login_redirect(client, monkeypatch):
+    from urllib.parse import parse_qs, urlparse
+
+    from app import config
+
+    monkeypatch.setattr(config, "OURA_CLIENT_ID", "test-client")
+    monkeypatch.setattr(config, "OURA_CLIENT_SECRET", "test-secret")
+    resp = client.get("/api/auth/login", follow_redirects=False)
+    assert resp.status_code in (302, 307)
+    url = urlparse(resp.headers["location"])
+    q = parse_qs(url.query)
+    assert url.netloc == "cloud.ouraring.com" and url.path == "/oauth/authorize"
+    assert q["response_type"] == ["code"] and q["client_id"] == ["test-client"]
+    assert q["code_challenge_method"] == ["S256"] and q["code_challenge"][0]
+    assert q["redirect_uri"] == [config.OURA_REDIRECT_URI]
+    assert "scope" not in q  # empty scope requests every scope enabled on the Oura app
+    assert "oura_pkce" in resp.headers.get("set-cookie", "")
+
+
+def test_oauth_callback_rejects_missing_pkce(client):
+    resp = TestClient(app).get("/api/auth/callback", params={"code": "x", "state": "y"}, follow_redirects=False)
+    assert "auth_error=" in resp.headers["location"]
+
+
+def test_new_collections_appear_in_dashboard(demo):
+    kpis = {k["key"] for k in demo.get("/api/dashboard").json()["kpis"]}
+    assert {"resilience_level", "vascular_age", "vo2_max"} <= kpis

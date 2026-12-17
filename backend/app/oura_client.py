@@ -8,6 +8,9 @@ import httpx
 
 API_BASE = "https://api.ouraring.com/v2/usercollection"
 
+# The API requires every request to identify the application.
+USER_AGENT = "OuraAssistant/0.2 (+https://github.com/saeid00065/oura-assistant)"
+
 # Collections synced into the local database.
 COLLECTIONS = [
     "daily_sleep",
@@ -16,6 +19,10 @@ COLLECTIONS = [
     "sleep",
     "daily_stress",
     "daily_spo2",
+    "daily_resilience",
+    "daily_cardiovascular_age",
+    "vO2_max",
+    "workout",
 ]
 
 
@@ -27,7 +34,7 @@ class OuraClient:
     def __init__(self, token: str):
         self._client = httpx.Client(
             base_url=API_BASE,
-            headers={"Authorization": f"Bearer {token}"},
+            headers={"Authorization": f"Bearer {token}", "User-Agent": USER_AGENT},
             timeout=30,
         )
 
@@ -44,10 +51,13 @@ class OuraClient:
         for attempt in range(4):
             resp = self._client.get(path, params=params)
             if resp.status_code == 429:
-                time.sleep(int(resp.headers.get("Retry-After", 2 ** attempt)))
+                time.sleep(min(int(resp.headers.get("Retry-After", 2 ** attempt)), 60))
                 continue
-            if resp.status_code in (401, 403):
-                raise OuraAuthError(f"Oura rejected the token ({resp.status_code}): {resp.text[:200]}")
+            if resp.status_code == 401:
+                raise OuraAuthError("Oura rejected the access token (expired or revoked). Please sign in again.")
+            if resp.status_code == 403:
+                raise OuraAuthError(
+                    f"Oura denied access to {path}: the scope was not granted or the Oura membership has expired.")
             resp.raise_for_status()
             return resp.json()
         raise RuntimeError("Oura API rate limit: too many retries")

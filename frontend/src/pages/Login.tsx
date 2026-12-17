@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BookOpen, BrainCircuit, KeyRound, Loader2, LineChart, ShieldCheck, Sparkles } from 'lucide-react'
+import { BookOpen, BrainCircuit, Loader2, LineChart, ShieldCheck, Sparkles } from 'lucide-react'
 import { api } from '../api'
 import { useAsync } from '../hooks'
 
@@ -56,13 +56,6 @@ export default function Login({ onLogin, error }: { onLogin: () => void; error?:
               </a>
               {config.data && !config.data.oauth && (
                 <p className="text-xs text-muted">The server admin needs to set OURA_CLIENT_ID and OURA_CLIENT_SECRET to enable Oura sign-in.</p>
-              )}
-              {config.data?.personal_token && (
-                <button onClick={() => run('token', api.tokenLogin)} disabled={!!busy}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-line px-4 py-3 text-sm font-medium hover:border-readiness">
-                  {busy === 'token' ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />}
-                  Continue with server personal token
-                </button>
               )}
               <div className="flex items-center gap-3 py-2 text-xs text-muted"><div className="h-px flex-1 bg-line" />or<div className="h-px flex-1 bg-line" /></div>
               <button onClick={() => run('demo', api.demoLogin)} disabled={!!busy}

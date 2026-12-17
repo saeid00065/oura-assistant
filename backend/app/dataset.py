@@ -36,7 +36,14 @@ METRICS: dict[str, tuple[str, str]] = {
     "recovery_high_min": ("Restored time", "min"),
     "spo2_avg": ("SpO2", "%"),
     "breathing_disturbance": ("Breathing disturbance index", "index"),
+    "resilience_level": ("Resilience", "level"),
+    "vascular_age": ("Cardiovascular age", "years"),
+    "vo2_max": ("VO2 max", "ml/kg/min"),
+    "workout_min": ("Workout time", "min"),
 }
+
+# Oura's long-term resilience levels, mapped to 1-5 so they can be charted and modelled.
+RESILIENCE_LEVELS = {"limited": 1, "adequate": 2, "solid": 3, "strong": 4, "exceptional": 5}
 
 
 def _clock_hours(iso: str | None) -> float | None:
@@ -104,6 +111,18 @@ def build_daily_frame(db: Session, user_id: int) -> pd.DataFrame:
             spo2_avg=(r.get("spo2_percentage") or {}).get("average"),
             breathing_disturbance=r.get("breathing_disturbance_index"),
         )
+
+    for r in records.load(db, user_id, "daily_resilience"):
+        row(r["day"])["resilience_level"] = RESILIENCE_LEVELS.get(r.get("level"))
+    for r in records.load(db, user_id, "daily_cardiovascular_age"):
+        row(r["day"])["vascular_age"] = r.get("vascular_age")
+    for r in records.load(db, user_id, "vO2_max"):
+        row(r["day"])["vo2_max"] = r.get("vo2_max")
+    for r in records.load(db, user_id, "workout"):
+        if r.get("day") and r.get("start_datetime") and r.get("end_datetime"):
+            minutes = (datetime.fromisoformat(r["end_datetime"]) - datetime.fromisoformat(r["start_datetime"])).total_seconds() / 60
+            day_row = row(r["day"])
+            day_row["workout_min"] = (day_row.get("workout_min") or 0) + minutes
 
     if not rows:
         return pd.DataFrame(columns=list(METRICS))

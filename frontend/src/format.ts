@@ -42,9 +42,14 @@ export function metric(v: Num, unit: string): string {
     case '°C': return v == null ? '–' : `${v > 0 ? '+' : ''}${v.toFixed(2)} °C`
     case 'ms': case 'bpm': case 'kcal': case 'min': return `${num(v)} ${unit}`
     case '%': return `${num(v)}%`
+    case 'level': return v == null ? '–' : RESILIENCE[Math.round(v) - 1] ?? num(v)
+    case 'years': return v == null ? '–' : `${num(v)} yrs`
+    case 'ml/kg/min': return v == null ? '–' : `${num(v)} ml/kg/min`
     default: return num(v, 1)
   }
 }
+
+const RESILIENCE = ['Limited', 'Adequate', 'Solid', 'Strong', 'Exceptional']
 
 export function shortDate(iso: string): string {
   return new Date(iso + 'T00:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' })

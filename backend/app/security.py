@@ -46,6 +46,23 @@ def read_session(token: str | None) -> int | None:
         return None
 
 
+PKCE_COOKIE = "oura_pkce"
+_pkce_serializer = URLSafeTimedSerializer(config.SECRET_KEY, salt="pkce")
+
+
+def seal_pkce(verifier: str) -> str:
+    return _pkce_serializer.dumps(verifier)
+
+
+def open_pkce(sealed: str | None) -> str | None:
+    if not sealed:
+        return None
+    try:
+        return _pkce_serializer.loads(sealed, max_age=600)
+    except (BadSignature, SignatureExpired):
+        return None
+
+
 def make_state() -> str:
     """Signed OAuth state, so the callback can verify it without server-side storage."""
     return _state_serializer.dumps({"oauth": True})

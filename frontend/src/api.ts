@@ -15,7 +15,7 @@ export interface Me {
   metrics: Record<string, { label: string; unit: string }>
 }
 
-export interface AuthConfig { oauth: boolean; personal_token: boolean }
+export interface AuthConfig { oauth: boolean }
 
 export interface Kpi {
   key: string
@@ -167,7 +167,6 @@ export const api = {
   me: () => request<Me>('/api/me'),
   authConfig: () => request<AuthConfig>('/api/auth/config'),
   demoLogin: () => request<{ ok: boolean }>('/api/auth/demo', { method: 'POST' }),
-  tokenLogin: () => request<{ ok: boolean }>('/api/auth/personal-token', { method: 'POST' }),
   logout: () => request<{ ok: boolean }>('/api/auth/logout', { method: 'POST' }),
   deleteAccount: () => request<{ ok: boolean }>('/api/me', { method: 'DELETE' }),
   dashboard: (days: number) => request<Dashboard>(`/api/dashboard?days=${days}`),

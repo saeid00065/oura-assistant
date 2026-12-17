@@ -20,6 +20,17 @@ export default function Recovery({ dash }: { dash: Dashboard }) {
         {kpi.temp_deviation && <KpiCard kpi={kpi.temp_deviation} color={COLORS.temp} />}
       </div>
 
+      {(kpi.resilience_level || kpi.vascular_age || kpi.vo2_max) && (
+        <>
+          <h2 className="mb-3 mt-6 text-sm font-semibold text-muted">Long-term health</h2>
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+            {kpi.resilience_level && <KpiCard kpi={kpi.resilience_level} color={COLORS.readiness} />}
+            {kpi.vascular_age && <KpiCard kpi={kpi.vascular_age} color={COLORS.heart} />}
+            {kpi.vo2_max && <KpiCard kpi={kpi.vo2_max} color={COLORS.activity} />}
+          </div>
+        </>
+      )}
+
       <div className="mt-4 grid gap-4 xl:grid-cols-2">
         <Card>
           <CardTitle title="Heart rate variability" subtitle="Nightly average with 7-day trend. Compare with your own baseline, not other people's." />

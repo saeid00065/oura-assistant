@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Line, LineChart, ResponsiveContainer, YAxis } from 'recharts'
 import { ArrowDownRight, ArrowUpRight, BookOpen, ExternalLink, Loader2 } from 'lucide-react'
 import type { Kpi, Num, Paper } from '../api'
-import { COLORS, metric, scoreColor, scoreLabel } from '../format'
+import { COLORS, metric, num, scoreColor, scoreLabel } from '../format'
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
   return <div className={`rounded-2xl border border-line bg-panel p-5 ${className}`}>{children}</div>
@@ -79,7 +79,9 @@ export function ScoreRing({ value, label, color, size = 120 }: { value: Num; lab
   )
 }
 
-const LOWER_IS_BETTER = new Set(['lowest_hr'])
+const LOWER_IS_BETTER = new Set(['lowest_hr', 'vascular_age'])
+// Units whose change is shown as a plain number rather than formatted like the value.
+const PLAIN_DELTA = new Set(['level', 'years', 'ml/kg/min'])
 
 export function KpiCard({ kpi, color }: { kpi: Kpi; color: string }) {
   const delta = kpi.delta7
@@ -92,7 +94,7 @@ export function KpiCard({ kpi, color }: { kpi: Kpi; color: string }) {
         {delta != null && Math.abs(delta) > 0.001 && (
           <span className={`flex items-center gap-0.5 text-xs ${neutral ? 'text-muted' : better ? 'text-emerald-400' : 'text-rose-400'}`}>
             {delta > 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
-            {metric(Math.abs(delta), kpi.unit).replace('+', '')}
+            {PLAIN_DELTA.has(kpi.unit) ? num(Math.abs(delta), 1) : metric(Math.abs(delta), kpi.unit).replace('+', '')}
           </span>
         )}
       </div>

@@ -58,7 +58,7 @@ To work on the frontend with hot reload, run `npm run dev` in `frontend/` (http:
 
 Users click **Sign in with Oura**. After they sign in, the app downloads their history automatically (365 days by default).
 
-For personal use without an OAuth app, set `OURA_ACCESS_TOKEN` to a personal access token. A **Continue with server personal token** button then appears.
+Oura retired personal access tokens in December 2025, so an OAuth application is required, even for personal use. Sign-in follows Oura's [authentication guide](https://cloud.ouraring.com/docs/authentication): an authorization-code flow with PKCE, rotating single-use refresh tokens, and a `User-Agent` on every request.
 
 ## Deploy with Docker
 

@@ -17,7 +17,8 @@ from .database import SessionLocal, get_db
 from .dataset import METRICS, build_daily_frame
 from .models import SyncRun, User
 from .oura_client import OuraAuthError
-from .security import SESSION_COOKIE, check_state, make_session, make_state, read_session
+from .security import (PKCE_COOKIE, SESSION_COOKIE, check_state, make_session, make_state, open_pkce,
+                       read_session, seal_pkce)
 from .sync import sync_user
 
 
@@ -105,36 +106,35 @@ def _require_data(db: Session, user: User) -> dict[str, Any]:
 
 @app.get("/api/auth/config")
 def auth_config() -> dict[str, bool]:
-    return {"oauth": auth.oauth_configured(), "personal_token": bool(config.OURA_ACCESS_TOKEN)}
+    return {"oauth": auth.oauth_configured()}
 
 
 @app.get("/api/auth/login")
 def oauth_login() -> RedirectResponse:
     if not auth.oauth_configured():
         raise HTTPException(400, "Oura OAuth is not configured on this server.")
-    return RedirectResponse(auth.authorize_url(make_state()))
-
-
-@app.get("/api/auth/callback")
-def oauth_callback(db: DB, code: str | None = None, state: str | None = None, error: str | None = None):
-    if error or not code or not check_state(state):
-        return RedirectResponse(f"{config.FRONTEND_URL}/?auth_error={error or 'invalid_state'}")
-    user = auth.login_with_code(db, code)
-    response = RedirectResponse(f"{config.FRONTEND_URL}/?connected=1")
-    _set_session(response, user)
+    verifier, challenge = auth.new_pkce_pair()
+    response = RedirectResponse(auth.authorize_url(make_state(), challenge))
+    response.set_cookie(PKCE_COOKIE, seal_pkce(verifier), max_age=600, httponly=True, samesite="lax",
+                        secure=config.COOKIE_SECURE, path="/api/auth")
     return response
 
 
-@app.post("/api/auth/personal-token")
-def personal_token_login(db: DB, response: Response) -> dict[str, Any]:
-    if not config.OURA_ACCESS_TOKEN:
-        raise HTTPException(400, "OURA_ACCESS_TOKEN is not set on this server.")
+@app.get("/api/auth/callback")
+def oauth_callback(request: Request, db: DB, code: str | None = None, state: str | None = None,
+                   error: str | None = None):
+    verifier = open_pkce(request.cookies.get(PKCE_COOKIE))
+    if error or not code or not check_state(state) or not verifier:
+        reason = error or ("expired" if not verifier else "invalid_state")
+        return RedirectResponse(f"{config.FRONTEND_URL}/?auth_error={reason}")
     try:
-        user = auth.login_with_personal_token(db)
-    except OuraAuthError as exc:
-        raise HTTPException(401, str(exc)) from exc
+        user = auth.login_with_code(db, code, verifier)
+    except OuraAuthError:
+        return RedirectResponse(f"{config.FRONTEND_URL}/?auth_error=token_exchange_failed")
+    response = RedirectResponse(f"{config.FRONTEND_URL}/?connected=1")
+    response.delete_cookie(PKCE_COOKIE, path="/api/auth")
     _set_session(response, user)
-    return {"ok": True}
+    return response
 
 
 @app.post("/api/auth/demo")

@@ -21,6 +21,7 @@ This file guides Claude Code when working in this repository.
 - Raw Oura documents live in `oura_records.data` (JSON). Derived columns are computed in `dataset.py`. Add new metrics there and to `METRICS`.
 - Suggestions cite papers by slug. Every slug must exist in `app/data/papers.json`, and every paper there needs a DOI verified against Crossref (`https://api.crossref.org/works/<doi>`). Never invent citations.
 - Oura dates a night by the morning it ends: row D's sleep is the night before D, and activity is during D.
+- Oura API reference: https://cloud.ouraring.com/v2/docs (OpenAPI spec at /v2/static/json/openapi-<version>.json) and https://cloud.ouraring.com/docs/authentication. Personal access tokens were retired in Dec 2025, so OAuth (with PKCE) is the only sign-in. Every request must send a `User-Agent`. Refresh tokens are single-use.
 - Windows dev machine: use `uv` for Python (system `python` is a Store alias).
 
 ## Repository

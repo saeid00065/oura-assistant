@@ -42,7 +42,7 @@ export default function App() {
 
   if (me.loading && !me.data) return <Spinner />
   if ((me.error instanceof HttpError && me.error.status === 401) || !me.data) {
-    return <Login onLogin={() => setSession((s) => s + 1)} error={authError && `Sign-in failed: ${authError}`} />
+    return <Login onLogin={() => setSession((s) => s + 1)} error={authError && `Sign-in failed (${authError}). Check that the redirect URI in your Oura app is exactly http://localhost:8000/api/auth/callback and try again.`} />
   }
   return <Shell me={me.data} reloadMe={me.reload} onSignedOut={() => setSession((s) => s + 1)} />
 }

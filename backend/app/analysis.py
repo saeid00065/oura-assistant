@@ -9,7 +9,7 @@ import pandas as pd
 from .dataset import METRICS
 
 KPI_METRICS = ["readiness_score", "sleep_score", "activity_score", "avg_hrv", "lowest_hr",
-               "total_sleep_h", "steps", "temp_deviation"]
+               "total_sleep_h", "steps", "temp_deviation", "resilience_level", "vascular_age", "vo2_max"]
 
 # Pairs worth explaining to the user: (behaviour, outcome, outcome lag in days).
 # Oura dates a night by the morning it ends, so a lag of 1 links today's behaviour to tonight's sleep.
