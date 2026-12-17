@@ -11,6 +11,7 @@ Usage:
 """
 
 import argparse
+import re
 import time
 import xml.etree.ElementTree as ET
 from typing import Any
@@ -59,6 +60,17 @@ LEVEL_BY_TYPE = [
     ({"Randomized Controlled Trial"}, "moderate"),
 ]
 TYPE_LABEL = ["Meta-Analysis", "Systematic Review", "Practice Guideline", "Randomized Controlled Trial", "Review"]
+
+
+# Every imported paper must be about the behaviours and outcomes this app works with.
+RELEVANT = re.compile(r"\b(sleep\w*|insomnia|circadian|chronotype|nap\w*|heart rate|hrv|exercise|physical activity|fitness|"
+                      r"walking|steps|sedentary|sitting|training|caffeine|coffee|alcohol|light|screen|stress|anxiety|mindfulness|"
+                      r"meditation|breathing|wearable|temperature|melatonin|magnesium|meal|eating|vo2)\b", re.I)
+
+
+# Abstract-level check for papers whose title is less explicit (e.g. "night owls", "actigraphy").
+CORE = re.compile(r"(sleep|circadian|chronotype|night owls?|actigraph\w*|heart rate variability|physical activity|"
+                  r"exercise training|caffeine|energy drinks?|alcohol consumption|wearable)", re.I)
 
 
 class PubMed:
@@ -151,8 +163,11 @@ def import_library(db: Session, per_topic: int = 100, api_key: str | None = None
     existing = {p.pmid: p for p in db.scalars(select(ResearchPaper).where(ResearchPaper.pmid.is_not(None)))}
     curated_dois = {d.lower() for d in db.scalars(select(ResearchPaper.doi).where(ResearchPaper.curated.is_(True))) if d}
     papers = pm.fetch(list(pmid_topics))
-    added = updated = skipped = 0
+    added = updated = skipped = off_topic = 0
     for data in papers:
+        if not (RELEVANT.search(data["title"]) or CORE.search(data["abstract"] or "")):
+            off_topic += 1  # off-topic hit from a broad query
+            continue
         if data["doi"] and data["doi"].lower() in curated_dois:
             skipped += 1  # already in the curated set
             continue
@@ -168,16 +183,64 @@ def import_library(db: Session, per_topic: int = 100, api_key: str | None = None
             setattr(paper, key, value)
         paper.topics = sorted(set(paper.topics or []) | pmid_topics[data["pmid"]])
     db.commit()
-    return {"fetched": len(papers), "added": added, "updated": updated, "skipped_curated": skipped}
+    return {"fetched": len(papers), "added": added, "updated": updated, "skipped_curated": skipped,
+            "skipped_off_topic": off_topic}
+
+
+ICITE = "https://icite.od.nih.gov/api/pubs"
+RETRACTION_TYPES = {"Retracted Publication", "Retraction of Publication"}
+
+
+def resolve_curated_pmids(db: Session, pm: PubMed, log=print) -> int:
+    """Look up PMIDs for curated papers by DOI so they get impact data too."""
+    found = 0
+    for paper in db.scalars(select(ResearchPaper).where(ResearchPaper.pmid.is_(None), ResearchPaper.doi.is_not(None))):
+        ids = pm.search(f'"{paper.doi}"[doi]', 1) if paper.doi else []
+        if ids and not db.scalar(select(ResearchPaper).where(ResearchPaper.pmid == ids[0])):
+            paper.pmid = ids[0]
+            found += 1
+    db.commit()
+    log(f"  curated papers matched to PMIDs: {found}")
+    return found
+
+
+def update_impact(db: Session, log=print) -> dict[str, int]:
+    """Fetch citation counts and Relative Citation Ratios from NIH iCite; flag retractions."""
+    papers = {p.pmid: p for p in db.scalars(select(ResearchPaper).where(ResearchPaper.pmid.is_not(None)))}
+    client = httpx.Client(timeout=60, headers={"User-Agent": USER_AGENT})
+    pmids, updated = list(papers), 0
+    for i in range(0, len(pmids), 150):
+        resp = client.get(ICITE, params={"pmids": ",".join(pmids[i:i + 150]),
+                                         "fl": "pmid,citation_count,relative_citation_ratio,nih_percentile"})
+        resp.raise_for_status()
+        for row in resp.json().get("data", []):
+            paper = papers.get(str(row["pmid"]))
+            if paper:
+                paper.citation_count = row.get("citation_count")
+                paper.rcr = row.get("relative_citation_ratio")
+                paper.nih_percentile = row.get("nih_percentile")
+                updated += 1
+        time.sleep(0.3)
+    retracted = 0
+    for paper in db.scalars(select(ResearchPaper)):
+        paper.retracted = bool(RETRACTION_TYPES & set(paper.publication_types or []))
+        retracted += paper.retracted
+    db.commit()
+    log(f"  impact data: {updated} papers; retracted/retraction notices excluded: {retracted}")
+    return {"impact_updated": updated, "retracted": retracted}
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--per-topic", type=int, default=100)
     parser.add_argument("--api-key", default=None, help="optional NCBI API key (raises the rate limit)")
+    parser.add_argument("--impact-only", action="store_true", help="only refresh citation impact and retractions")
     args = parser.parse_args()
     with SessionLocal() as db:
-        print(import_library(db, args.per_topic, args.api_key))
+        if not args.impact_only:
+            print(import_library(db, args.per_topic, args.api_key))
+        resolve_curated_pmids(db, PubMed(args.api_key))
+        print(update_impact(db))
 
 
 if __name__ == "__main__":

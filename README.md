@@ -95,3 +95,19 @@ cd backend && uv run python -m app.pubmed --per-topic 120      # add --api-key <
 ```
 
 Re-running the import refreshes existing papers. Edit the topic queries in `backend/app/pubmed.py`.
+
+## Evidence engine
+
+The evidence engine reads the research library and turns it into graded evidence for every recommendation:
+
+```bash
+cd backend
+uv run python -m app.pubmed --per-topic 120     # import papers + NIH iCite impact data + retraction flags
+uv run python -m app.evidence_engine            # extract claims, train the stance classifier, grade evidence
+```
+
+- **Claim extraction:** only results and conclusion sentences that name a behaviour *and* a health outcome. Aims, hypotheses, background, predictor and "future work" sentences are excluded.
+- **Stance model:** transparent rules label the effect (improves, worsens, no effect). A TF-IDF + logistic-regression classifier learns from them, and a claim is kept only when the rules and the model agree with ≥70% confidence.
+- **Measured precision:** four hand audits of 40 random claims (87.5% → 85% → 90% → 92.5% as error patterns were fixed). The audited errors are regression tests in `backend/tests/test_evidence_engine.py`.
+- **Ranking:** quality = study design (guideline/meta-analysis 3, RCT 2, other 1) × sample size × citation impact (NIH iCite Relative Citation Ratio, log scale) × recency. Retracted papers score 0. Searches rank by TF-IDF relevance × √quality.
+- **Grades:** A, B, C, Mixed or Insufficient per recommendation. "Insufficient" means too few extracted findings, not evidence of no effect.

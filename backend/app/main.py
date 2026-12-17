@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from . import analysis, auth, config, demo, ml, report, research, suggestions
+from . import analysis, auth, config, demo, evidence_engine, ml, report, research, suggestions
 from .database import SessionLocal, get_db
 from .dataset import METRICS, build_daily_frame
 from .models import SyncRun, User
@@ -224,6 +224,16 @@ def get_suggestions(user: CurrentUser, db: DB) -> list[dict[str, Any]]:
     return tips
 
 
+# Research question behind each plan lever, used by the relevance model to find the best papers.
+LEVER_QUERIES = {
+    "bedtime": "earlier bedtime sleep timing delayed sleep phase circadian light sleep quality",
+    "duration": "sleep duration short sleep sleep extension health outcomes mortality",
+    "regularity": "sleep regularity irregular sleep schedule social jetlag health",
+    "steps": "daily steps walking step count mortality health",
+    "recovery": "heart rate variability guided training recovery overtraining",
+}
+
+
 @app.get("/api/report")
 def personal_report(user: CurrentUser, db: DB) -> dict[str, Any]:
     state = _require_data(db, user)
@@ -232,7 +242,22 @@ def personal_report(user: CurrentUser, db: DB) -> dict[str, Any]:
     papers = research.by_slugs(db, slugs)
     for item in rep["plan"] + rep["findings"]:
         item["references"] = [papers[s] for s in item.get("references", []) if s in papers]
+    # What the wider literature says about each plan item (evidence engine + relevance model).
+    by_lever = evidence_engine.evidence_for_levers(db)
+    for item in rep["plan"]:
+        item["literature"] = [s for s in by_lever.get(item["id"], []) if s["grade"] != "Insufficient"]
+        item["top_papers"] = [
+            {k: p[k] for k in ("title", "authors", "year", "journal", "url", "design", "quality", "rcr",
+                               "citation_count", "pmid", "relevance")}
+            for p in research.search(db, q=LEVER_QUERIES.get(item["id"], item["title"]), source_type="peer_reviewed",
+                                     limit=4)
+        ]
     return rep
+
+
+@app.get("/api/evidence")
+def evidence_overview(db: DB) -> dict[str, Any]:
+    return {"engine": evidence_engine.latest_run(db), "concepts": evidence_engine.all_summaries(db)}
 
 
 # ------------------------------------------------------------------ research library (public)

@@ -209,6 +209,8 @@ export interface PlanItem {
   steps: string[]
   measure: string
   references: Paper[]
+  literature?: ConceptSummary[]
+  top_papers?: TopPaper[]
 }
 
 export interface Report {
@@ -223,4 +225,35 @@ export interface Report {
   trends: { metric: string; label: string; change: string; improving: boolean; recent: Num; previous: Num; p_value: Num }[]
   forecast: { available?: boolean; prediction?: number; interval?: [number, number]; target_date?: string }
   method: string
+}
+
+export interface LitCitation {
+  title: string; authors: string; year: number; journal: string; study_type: string; url: string | null
+  pmid: string | null; sentence: string; outcome: string; sample_size: number | null; evidence_level: string
+}
+
+export interface ConceptSummary {
+  concept: string; label: string; advice: string; claims: number; papers: number
+  strong_supporting_reviews: number; support_share: Num; contrary_share: Num; null_share: Num
+  grade: 'A' | 'B' | 'C' | 'Mixed' | 'Insufficient'; outcomes: string[]
+  top_supporting: LitCitation[]; top_contrary: LitCitation[]
+}
+
+export interface TopPaper {
+  title: string; authors: string; year: number; journal: string; url: string | null; design: string
+  quality: number; rcr: Num; citation_count: Num; pmid: string | null; relevance: number
+}
+
+export interface EngineInfo {
+  created_at: string; papers: number; candidates: number; weak_labels: number; claims: number
+  label_counts: Record<string, number>
+  classifier: { model: string; cv_agreement_with_rules: number; cv_macro_precision: number; majority_baseline: number
+    accepted_share: number; accept_threshold: number }
+  themes: string[][]
+  hand_validation: { method: string; rounds: { round: number; correct: number; reviewed: number }[]
+    latest_precision: number; remaining_error_types: string[] }
+}
+
+export const evidenceApi = {
+  overview: () => request<{ engine: EngineInfo | null; concepts: ConceptSummary[] }>('/api/evidence'),
 }

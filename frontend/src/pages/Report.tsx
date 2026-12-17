@@ -3,6 +3,7 @@ import { ArrowRight, BrainCircuit, CheckCircle2, ChevronDown, FlaskConical, Targ
 import type { Finding, PlanItem, Report as ReportData } from '../api'
 import { clock, hoursMin, longDate, num } from '../format'
 import { Badge, Card, Citation } from '../components/ui'
+import { ConceptCard, TopPapers } from '../components/Evidence'
 
 const STATUS = {
   good: { color: '#34d399', label: 'On target' },
@@ -67,6 +68,18 @@ function PlanCard({ item }: { item: PlanItem }) {
             </ul>
           </div>
           <div className="text-sm"><span className="text-muted">Track it: </span>{item.measure}</div>
+          {(item.literature?.length || item.top_papers?.length) ? (
+            <div className="space-y-3 rounded-xl border border-line p-3">
+              <div className="text-xs font-medium uppercase tracking-wider text-muted">What the research says (evidence engine)</div>
+              {item.literature?.map((s) => <ConceptCard key={s.concept} s={s} />)}
+              {item.top_papers && item.top_papers.length > 0 && (
+                <div>
+                  <div className="mb-1.5 text-xs text-muted">Highest-quality relevant papers (quality = design × sample size × citation impact × recency)</div>
+                  <TopPapers papers={item.top_papers} />
+                </div>
+              )}
+            </div>
+          ) : null}
           {item.references.length > 0 && (
             <div className="grid gap-2 lg:grid-cols-2">
               {item.references.map((p) => <Citation key={p.slug} paper={p} compact />)}

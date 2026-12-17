@@ -117,4 +117,36 @@ class ResearchPaper(Base):
     pmid: Mapped[str | None] = mapped_column(String(16))
     abstract: Mapped[str | None] = mapped_column(Text)
     publication_types: Mapped[list[str] | None] = mapped_column(JSON)
+    # Impact from NIH iCite: raw citations and the field-normalised Relative Citation Ratio (1.0 = field average).
+    citation_count: Mapped[int | None] = mapped_column(Integer)
+    rcr: Mapped[float | None]
+    nih_percentile: Mapped[float | None]
+    retracted: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class PaperClaim(Base):
+    """A finding extracted from a paper's abstract by the evidence engine."""
+
+    __tablename__ = "paper_claims"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    paper_id: Mapped[int] = mapped_column(ForeignKey("research_papers.id", ondelete="CASCADE"), index=True)
+    concept: Mapped[str] = mapped_column(String(32), index=True)  # e.g. caffeine, sleep_timing
+    effect: Mapped[str] = mapped_column(String(8))  # improve | worsen | null: effect of the exposure on health
+    supports: Mapped[bool | None] = mapped_column(Boolean)  # does it support the recommended direction?
+    outcome: Mapped[str] = mapped_column(String(16))  # sleep | recovery | mental | mortality | performance | other
+    sentence: Mapped[str] = mapped_column(Text)
+    confidence: Mapped[float]
+    sample_size: Mapped[int | None] = mapped_column(Integer)
+    weight: Mapped[float]
+
+
+class EngineRun(Base):
+    """One build of the evidence engine, with its model metrics."""
+
+    __tablename__ = "engine_runs"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    metrics: Mapped[dict[str, Any]] = mapped_column(JSON)

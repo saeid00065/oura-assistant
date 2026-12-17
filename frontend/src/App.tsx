@@ -14,6 +14,7 @@ import Insights from './pages/Insights'
 import ModelsPage from './pages/ModelsPage'
 import Suggestions from './pages/Suggestions'
 import Research from './pages/Research'
+import EvidenceEngine from './pages/EvidenceEngine'
 import Settings from './pages/Settings'
 
 const NAV = [
@@ -25,6 +26,7 @@ const NAV = [
   { id: 'insights', label: 'Insights', icon: Lightbulb },
   { id: 'models', label: 'AI Models', icon: BrainCircuit },
   { id: 'suggestions', label: 'Suggestions', icon: Sparkles },
+  { id: 'evidence', label: 'Evidence Engine', icon: BrainCircuit },
   { id: 'research', label: 'Research Library', icon: BookOpen },
   { id: 'settings', label: 'Account', icon: SettingsIcon },
 ]
@@ -85,6 +87,7 @@ function Shell({ me, reloadMe, onSignedOut }: { me: Me; reloadMe: () => void; on
 
   const content = () => {
     if (page === 'research') return <Research />
+    if (page === 'evidence') return <EvidenceEngine />
     if (page === 'settings') return <Settings me={me} onSync={sync} syncing={syncing} onSignedOut={onSignedOut} />
     if (!me.days) {
       return syncing ? <Spinner label="Downloading your Oura history… this can take a minute." />
