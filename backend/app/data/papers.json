@@ -70,6 +70,25 @@
   "source_type": "peer_reviewed"
  },
  {
+  "slug": "depner2019",
+  "authors": "Depner CM, Melanson EL, Eckel RH, et al.",
+  "year": 2019,
+  "title": "Ad libitum Weekend Recovery Sleep Fails to Prevent Metabolic Dysregulation during a Repeating Pattern of Insufficient Sleep and Weekend Recovery Sleep",
+  "journal": "Current Biology",
+  "citation": "29(6), 957-967.e4",
+  "doi": "10.1016/j.cub.2019.01.069",
+  "study_type": "Randomized controlled trial",
+  "sample_size": "36 healthy adults",
+  "evidence_level": "moderate",
+  "topics": [
+   "sleep-duration",
+   "sleep-regularity",
+   "metabolism"
+  ],
+  "finding": "Sleeping in at the weekend after short weeknights did not prevent the drop in insulin sensitivity caused by insufficient sleep; catch-up sleep is not a substitute for enough sleep every night.",
+  "source_type": "peer_reviewed"
+ },
+ {
   "slug": "prather2015",
   "authors": "Prather AA, Janicki-Deverts D, Hall MH, Cohen S",
   "year": 2015,

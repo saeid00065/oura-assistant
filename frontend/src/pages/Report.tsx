@@ -20,6 +20,7 @@ function pText(p: number | null): string {
 function cmpValue(v: number | null, unit: string): string {
   if (v == null) return '–'
   if (unit === 'clock') return clock(v)
+  if (unit === 'hours') return hoursMin(v)
   return `${num(v)} ${unit}`
 }
 
@@ -74,7 +75,7 @@ function PlanCard({ item }: { item: PlanItem }) {
               {item.literature?.map((s) => <ConceptCard key={s.concept} s={s} />)}
               {item.top_papers && item.top_papers.length > 0 && (
                 <div>
-                  <div className="mb-1.5 text-xs text-muted">Highest-quality relevant papers (quality = design × sample size × citation impact × recency)</div>
+                  <div className="mb-1.5 text-xs text-muted">Strongest studies behind this advice, with what each one found (quality = design × sample size × citation impact × recency)</div>
                   <TopPapers papers={item.top_papers} />
                 </div>
               )}
@@ -130,7 +131,34 @@ function FindingCard({ f }: { f: Finding }) {
           </tbody>
         </table>
       )}
+      {f.by_night && <WeekBars nights={f.by_night} />}
+      {f.references.length > 0 && (
+        <div className="mt-4 border-t border-line pt-3">
+          <div className="mb-2 text-xs font-medium uppercase tracking-wider text-muted">What the research says</div>
+          <div className="space-y-2">
+            {f.references.map((p) => <Citation key={p.slug} paper={p} compact />)}
+          </div>
+        </div>
+      )}
     </Card>
+  )
+}
+
+function WeekBars({ nights }: { nights: { night: string; hours: number | null }[] }) {
+  const max = Math.max(9, ...nights.map((n) => n.hours ?? 0))
+  return (
+    <div className="mt-4 space-y-1">
+      {nights.map((n) => (
+        <div key={n.night} className="flex items-center gap-2 text-xs">
+          <span className="w-20 shrink-0 text-muted">{n.night} night</span>
+          <div className="h-3 flex-1 rounded bg-panel-2">
+            <div className="h-3 rounded" style={{ width: `${((n.hours ?? 0) / max) * 100}%`,
+              background: (n.hours ?? 0) >= 7 ? '#34d399' : (n.hours ?? 0) >= 6 ? '#fbbf24' : '#f87171' }} />
+          </div>
+          <span className="w-14 shrink-0 text-right">{hoursMin(n.hours)}</span>
+        </div>
+      ))}
+    </div>
   )
 }
 

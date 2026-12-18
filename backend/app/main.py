@@ -269,12 +269,15 @@ def personal_report(user: CurrentUser, db: DB) -> dict[str, Any]:
     by_lever = evidence_engine.evidence_for_levers(db)
     for item in rep["plan"]:
         item["literature"] = [s for s in by_lever.get(item["id"], []) if s["grade"] != "Insufficient"]
-        item["top_papers"] = [
+        # Prefer papers whose extracted findings back this lever; fall back to the relevance model,
+        # still excluding patient and child populations.
+        item["top_papers"] = evidence_engine.strongest_studies(db, item["id"]) or [
             {k: p[k] for k in ("title", "authors", "year", "journal", "url", "design", "quality", "rcr",
-                               "citation_count", "pmid", "relevance")}
+                               "citation_count", "pmid")}
             for p in research.search(db, q=LEVER_QUERIES.get(item["id"], item["title"]), source_type="peer_reviewed",
-                                     limit=4)
-        ]
+                                     limit=20)
+            if not evidence_engine.SPECIAL_POPULATION.search(p["title"].lower())
+        ][:4]
     return rep
 
 

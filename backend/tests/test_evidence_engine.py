@@ -113,3 +113,12 @@ def test_less_sleep_does_not_mean_less_screen():
     s = "Late-night smartphone use was common, and 38.1% acknowledged less sleep."
     found = [(c.id, flipped) for c, flipped in detect(s)]
     assert ("evening_light", True) not in found
+
+
+def test_strongest_studies_exclude_special_populations():
+    from app.evidence_engine import SPECIAL_POPULATION
+
+    assert SPECIAL_POPULATION.search("heart rate variability-guided training in patients with coronary artery disease")
+    assert SPECIAL_POPULATION.search("attention-deficit/hyperactivity disorder and delayed sleep phase syndrome")
+    assert SPECIAL_POPULATION.search("exercise and sleep quality in older adults")
+    assert not SPECIAL_POPULATION.search("daily steps and all-cause mortality: a meta-analysis of 15 international cohorts")

@@ -182,6 +182,82 @@ def workout_effect(df: pd.DataFrame) -> dict[str, Any] | None:
         cmp, "After long workout", "After rest day", "readiness", ["kiviniemi2007", "plews2013"])
 
 
+DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+
+
+def _night_name(weekday: int) -> str:
+    """Row D's sleep is the night before D, so name it by the evening it started."""
+    return DAY_NAMES[(weekday - 1) % 7]
+
+
+def weekly_swing(df: pd.DataFrame) -> dict[str, Any] | None:
+    sleep = df["total_sleep_h"].dropna()
+    if len(sleep) < 8 * 7:
+        return None
+    by_day = sleep.groupby(sleep.index.weekday).mean()
+    groups = [sleep[sleep.index.weekday == d] for d in range(7)]
+    if by_day.max() - by_day.min() < 1.0 or stats.f_oneway(*groups).pvalue >= 0.05:
+        return None
+    long_days = [d for d in by_day.index if by_day[d] >= by_day.min() + 0.6 * (by_day.max() - by_day.min())]
+    is_long = pd.Series(df.index.weekday.isin(long_days), index=df.index)
+    cmp = _compare(df.loc[is_long, "total_sleep_h"], df.loc[~is_long, "total_sleep_h"])
+    if not cmp:
+        return None
+    nights = " and ".join(_night_name(d) for d in long_days)
+    ready = _compare(df.loc[is_long, "readiness_score"], df.loc[~is_long, "readiness_score"])
+    ready_txt = (f" Readiness after those nights averages {ready['a']:.0f} vs {ready['b']:.0f}."
+                 if ready and ready["p"] < 0.05 else "")
+    return _finding(
+        "weekly_swing", "Sleep pattern", "You sleep short most nights, then catch up",
+        f"On {nights} nights you sleep {fmt_hours(cmp['a'])} on average; every other night only "
+        f"{fmt_hours(cmp['b'])}, {cmp['diff'] * 60:.0f} min less.{ready_txt} Long catch-up nights are a sign of "
+        "sleep debt building up during the week, and catching up does not undo its effects.",
+        cmp, f"{nights} nights", "Other nights", "hours", ["depner2019", "vandongen2003", "windred2024"],
+        {"by_night": [{"night": _night_name(d), "hours": clean(by_day[d])} for d in [1, 2, 3, 4, 5, 6, 0]]})
+
+
+def sleep_debt(df: pd.DataFrame) -> dict[str, Any] | None:
+    short = (df["total_sleep_h"] < 6).astype(int)
+    streak = short.groupby((short != short.shift()).cumsum()).cumsum() * short
+    r = df["readiness_score"]
+    cmp = _compare(r[streak == 0], r[streak >= 1])
+    if not cmp or cmp["diff"] <= 0:
+        return None
+    multi = r[streak >= 2].dropna()
+    multi_txt = (f" After two or more short nights in a row it averages {multi.mean():.0f}."
+                 if len(multi) >= 5 else "")
+    return _finding(
+        "sleep_debt", "Sleep duration", "Each night under 6 hours costs you the next day",
+        f"After a night of 6 hours or more your readiness averages {cmp['a']:.0f}; after a night under 6 hours it "
+        f"averages {cmp['b']:.0f} ({cmp['diff']:+.0f}).{multi_txt} You had {int(short.sum())} nights under 6 hours "
+        f"({short.mean() * 100:.0f}% of nights).",
+        cmp, "After 6h+", "After under 6h", "readiness", ["vandongen2003", "watson2015"])
+
+
+def progress(df: pd.DataFrame) -> dict[str, Any] | None:
+    if len(df) < 90:
+        return None
+    first = df[df.index < df.index.min() + pd.Timedelta(days=60)]
+    last = df[df.index > df.index.max() - pd.Timedelta(days=30)]
+    cmp = _compare(last["sleep_score"], first["sleep_score"])
+    if not cmp or cmp["p"] >= 0.05:
+        return None
+    changes = []
+    for col, label, fmt, good_up in [
+            ("bedtime_hour", "bedtime", fmt_clock, False), ("avg_hrv", "HRV", lambda v: f"{v:.0f} ms", True),
+            ("total_sleep_h", "sleep", fmt_hours, True), ("deep_sleep_h", "deep sleep", fmt_hours, True),
+            ("stress_high_min", "high-stress time", lambda v: f"{v:.0f} min", False)]:
+        c = _compare(last[col], first[col])
+        if c and c["p"] < 0.05 and (c["diff"] > 0) == good_up:
+            changes.append(f"{label} {fmt(c['b'])} → {fmt(c['a'])}")
+    better = cmp["diff"] > 0
+    summary = (f"Your sleep score went from {cmp['b']:.0f} in your first 60 days to {cmp['a']:.0f} in the last 30"
+               + (f" ({', '.join(changes)})." if changes else ".")
+               + (" Whatever you changed is working: keep it." if better else " Look at what changed in your routine."))
+    return _finding("progress", "Progress", "You are improving" if better else "Your sleep has slipped",
+                    summary, cmp, "Last 30 days", "First 60 days", "sleep score", [])
+
+
 def best_vs_worst(df: pd.DataFrame) -> dict[str, Any] | None:
     r = df["readiness_score"]
     if r.notna().sum() < 40:
@@ -272,14 +348,20 @@ def build_plan(df: pd.DataFrame, findings: dict[str, dict[str, Any]], age: int |
     dur = findings.get("duration")
     # The cost is in the short nights, so use the average shortfall below 7h rather than the mean gap.
     shortfall = (7 - last30["total_sleep_h"]).clip(lower=0).mean()
-    if dur and (avg_dur < 7 or (last30["total_sleep_h"] < 7).mean() > 0.4):
+    short_share = (last30["total_sleep_h"] < 7).mean()
+    if dur and (avg_dur < 7 or short_share > 0.4):
         pph = dur["lever"]["points_per_hour"] or dur["comparison"]["diff"]
-        gain = pph * shortfall
+        r, h = df["readiness_score"], df["total_sleep_h"]
+        per_night = _compare(r[h >= 7], r[h < 7])
+        per_night_gain = (per_night["diff"] if per_night and per_night["diff"] > 0
+                          else pph * shortfall / max(short_share, 0.01))
+        gain = per_night_gain * short_share  # average daily gain, used to rank levers
         levers.append({
             "id": "duration", "title": "Get 7+ hours of sleep",
             "target": "7h 00m or more of actual sleep every night, measured by your ring",
             "current": f"Average {fmt_hours(avg_dur)}; {(last30['total_sleep_h'] < 7).mean() * 100:.0f}% of nights under 7h",
-            "expected": f"About +{gain:.0f} readiness points, based on your own data",
+            "expected": f"About +{per_night_gain:.0f} readiness on each morning after a night you lift to 7h+, "
+                        "based on your own data",
             "expected_points": clean(gain), "why": dur["summary"],
             "steps": ["Keep your wake time fixed and gain the extra time by going to bed earlier.",
                       "Plan for 7h 45m in bed: you lose 30-45 minutes awake during the night.",
@@ -287,7 +369,7 @@ def build_plan(df: pd.DataFrame, findings: dict[str, dict[str, Any]], age: int |
                       "recording instead of reaching for your phone (Huberman Lab protocol).",
                       "Keep the bedroom cool and dark. No alcohol in the 3 hours before bed."],
             "measure": "Total sleep 7-day average, and readiness",
-            "references": ["watson2015", "hirshkowitz2015", "vandongen2003", "prather2015", "okamoto2012",
+            "references": ["watson2015", "hirshkowitz2015", "vandongen2003", "depner2019", "prather2015", "okamoto2012",
                            "hl_sleep_toolkit", "hl_walker"],
         })
 
@@ -407,10 +489,12 @@ def scorecard(df: pd.DataFrame, age: int | None) -> list[dict[str, Any]]:
 
 
 def build_report(df: pd.DataFrame, ml_results: dict[str, Any], age: int | None) -> dict[str, Any]:
-    finders = [bedtime_effect, duration_effect, regularity_effect, social_jetlag, activity_effect,
-               workout_effect, best_vs_worst]
+    finders = [bedtime_effect, duration_effect, sleep_debt, weekly_swing, regularity_effect, social_jetlag,
+               activity_effect, workout_effect, best_vs_worst, progress]
     findings = [f for f in (fn(df) for fn in finders) if f]
     by_id = {f["id"]: f for f in findings}
+    # A low-confidence result with a negligible effect tells the user nothing; keep it for the plan only.
+    findings = [f for f in findings if not (f["confidence"] == "low" and abs(f.get("effect_size") or 0) < 0.2)]
     order = {"high": 0, "medium": 1, "low": 2}
     findings.sort(key=lambda f: (order[f["confidence"]], -abs(f.get("effect_size") or 0)))
     plan = build_plan(df, by_id, age)

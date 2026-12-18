@@ -194,6 +194,7 @@ export interface Finding {
   effect_size: Num
   comparison?: { label_a: string; value_a: Num; n_a: number; label_b: string; value_b: Num; n_b: number; diff: Num; unit: string }
   profile?: { label: string; best: Num; worst: Num; effect_size: Num; p_value: Num; format: 'clock' | 'hours' | 'number' }[]
+  by_night?: { night: string; hours: Num }[]
   references: Paper[]
 }
 
@@ -241,7 +242,8 @@ export interface ConceptSummary {
 
 export interface TopPaper {
   title: string; authors: string; year: number; journal: string; url: string | null; design: string
-  quality: number; rcr: Num; citation_count: Num; pmid: string | null; relevance: number
+  quality: number; rcr: Num; citation_count: Num; pmid: string | null
+  sentence?: string; sample_size?: Num
 }
 
 export interface EngineInfo {

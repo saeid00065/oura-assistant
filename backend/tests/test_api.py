@@ -11,8 +11,12 @@ os.environ["AUTO_SYNC_MINUTES"] = "0"
 
 from fastapi.testclient import TestClient  # noqa: E402
 
+from app import demo as demo_data  # noqa: E402
 from app.main import app  # noqa: E402
 from app.research import SEED_FILE  # noqa: E402
+
+# Demo accounts get a random seed in the app; tests need the same data every run.
+demo_data.rng_seed = lambda: 7
 
 
 @pytest.fixture(scope="module")
@@ -192,3 +196,12 @@ def test_background_sync_skips_demo_and_fresh_users(client):
 
     # The test database only holds demo users, so nothing is synced or contacted.
     assert sync_stale_users(timedelta(minutes=60)) == 0
+
+
+def test_report_findings_cite_research_and_plan_has_quoted_studies(demo):
+    rep = demo.get("/api/report").json()
+    assert any(f["references"] for f in rep["findings"])
+    for item in rep["plan"]:
+        for paper in item["top_papers"]:
+            assert paper["title"] and paper["quality"] >= 0
+    assert all(not (f["confidence"] == "low" and abs(f["effect_size"] or 0) < 0.2) for f in rep["findings"])

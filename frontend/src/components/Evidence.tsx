@@ -67,6 +67,11 @@ export function TopPapers({ papers }: { papers: TopPaper[] }) {
               ({p.year}, {p.design}{p.rcr != null ? `, RCR ${p.rcr.toFixed(1)}` : ''})
             </span>
             <ExternalLink className="ml-1 inline h-3 w-3 opacity-40 group-hover:opacity-100" />
+            {p.sentence && (
+              <span className="mt-0.5 block text-xs leading-relaxed text-slate-400">
+                Found: “{p.sentence.length > 260 ? p.sentence.slice(0, 260) + '…' : p.sentence}”
+              </span>
+            )}
           </a>
         </li>
       ))}

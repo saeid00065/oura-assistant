@@ -492,6 +492,44 @@ def evidence_for_levers(db: Session) -> dict[str, list[dict[str, Any]]]:
     return by_lever
 
 
+# Studies of patients or children don't describe the healthy adults this app is for.
+SPECIAL_POPULATION = re.compile(
+    r"\b(patients?|disorders?|diseases?|adhd|syndromes?|cancer|tumou?r|stroke|dementia|alzheimer\w*|parkinson\w*|"
+    r"schizophreni\w*|bipolar|depressi(on|ve) (patients|disorder)|children|child|adolescen\w*|infants?|pregnan\w*|"
+    r"preterm|surg\w*|hospital\w*|intensive care|copd|diabet\w*|hiv|obes\w*|dialysis|heart failure|coronary|"
+    r"older adults|elderly)\b")
+
+
+def strongest_studies(db: Session, lever: str, n: int = 4) -> list[dict[str, Any]]:
+    """Best general-population papers whose findings back a plan lever, each with the sentence it found."""
+    concepts = [c.id for c in CONCEPTS if lever in c.levers]
+    if not concepts:
+        return []
+    rows = db.execute(select(PaperClaim, ResearchPaper).join(ResearchPaper, ResearchPaper.id == PaperClaim.paper_id)
+                      .where(PaperClaim.concept.in_(concepts), PaperClaim.supports.is_(True))).all()
+    best: dict[int, tuple[float, PaperClaim, ResearchPaper]] = {}
+    for c, p in rows:
+        # Pilot studies and small single-arm designs score below 1.5; they are not "strongest" evidence.
+        if p.retracted or SPECIAL_POPULATION.search(p.title.lower()) or quality_score(p, c.sample_size) < 1.5:
+            continue
+        score = quality_score(p, c.sample_size) * c.confidence
+        if p.id not in best or score > best[p.id][0]:
+            best[p.id] = (score, c, p)
+    # Round-robin over concepts so one well-studied topic (e.g. exercise) doesn't crowd out the others.
+    queues = {cid: sorted((t for t in best.values() if t[1].concept == cid), key=lambda t: t[0], reverse=True)
+              for cid in concepts}
+    top: list[tuple[float, PaperClaim, ResearchPaper]] = []
+    while len(top) < n and any(queues.values()):
+        for cid in concepts:
+            if queues[cid] and len(top) < n:
+                top.append(queues[cid].pop(0))
+    top.sort(key=lambda t: t[0], reverse=True)
+    return [{"title": p.title, "authors": p.authors, "year": p.year, "journal": p.journal,
+             "url": p.url or (f"https://doi.org/{p.doi}" if p.doi else None), "design": design(p)[1],
+             "quality": quality_score(p, c.sample_size), "rcr": p.rcr, "citation_count": p.citation_count,
+             "pmid": p.pmid, "sentence": c.sentence, "sample_size": c.sample_size} for _, c, p in top]
+
+
 def main() -> None:
     import json
     import sys
