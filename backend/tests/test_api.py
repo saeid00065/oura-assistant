@@ -205,3 +205,11 @@ def test_report_findings_cite_research_and_plan_has_quoted_studies(demo):
         for paper in item["top_papers"]:
             assert paper["title"] and paper["quality"] >= 0
     assert all(not (f["confidence"] == "low" and abs(f["effect_size"] or 0) < 0.2) for f in rep["findings"])
+
+
+def test_today_gives_at_most_three_personal_actions(demo):
+    t = demo.get("/api/today").json()
+    assert t["status"]["advice"] and 1 <= len(t["actions"]) <= 3
+    for a in t["actions"]:
+        assert a["title"] and a["why"] and a["source"]["url"]
+    assert len(t["week"]) in (0, 7)

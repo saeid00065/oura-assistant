@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Activity as ActivityIcon, BookOpen, BrainCircuit, ClipboardList, HeartPulse, LayoutDashboard, Lightbulb, Loader2,
-  Menu, Moon, RefreshCw, Settings as SettingsIcon, Sparkles, X } from 'lucide-react'
+  ChevronDown, Menu, Moon, RefreshCw, Settings as SettingsIcon, Sparkles, Sun, X } from 'lucide-react'
 import { api, HttpError, type Me } from './api'
 import { useAsync } from './hooks'
 import { ErrorBox, Spinner } from './components/ui'
 import Login from './pages/Login'
 import Overview from './pages/Overview'
+import Today from './pages/Today'
 import Report from './pages/Report'
 import Sleep from './pages/Sleep'
 import Recovery from './pages/Recovery'
@@ -18,8 +19,14 @@ import EvidenceEngine from './pages/EvidenceEngine'
 import Settings from './pages/Settings'
 
 const NAV = [
-  { id: 'report', label: 'My Analysis & Plan', icon: ClipboardList },
-  { id: 'overview', label: 'Today', icon: LayoutDashboard },
+  { id: 'today', label: 'Today', icon: Sun },
+  { id: 'settings', label: 'Account', icon: SettingsIcon },
+]
+
+// Detail pages, kept out of the way under "More".
+const MORE = [
+  { id: 'report', label: 'Full analysis', icon: ClipboardList },
+  { id: 'overview', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'sleep', label: 'Sleep', icon: Moon },
   { id: 'recovery', label: 'Recovery', icon: HeartPulse },
   { id: 'activity', label: 'Activity', icon: ActivityIcon },
@@ -28,7 +35,6 @@ const NAV = [
   { id: 'suggestions', label: 'Suggestions', icon: Sparkles },
   { id: 'evidence', label: 'Evidence Engine', icon: BrainCircuit },
   { id: 'research', label: 'Research Library', icon: BookOpen },
-  { id: 'settings', label: 'Account', icon: SettingsIcon },
 ]
 
 const RANGES = [30, 90, 180, 365]
@@ -52,17 +58,24 @@ export default function App() {
 }
 
 function Shell({ me, reloadMe, onSignedOut }: { me: Me; reloadMe: () => void; onSignedOut: () => void }) {
-  const [page, setPage] = useState('report')
+  const [page, setPage] = useState('today')
+  const [moreOpen, setMoreOpen] = useState(false)
   const [range, setRange] = useState(90)
   const [navOpen, setNavOpen] = useState(false)
   const [syncing, setSyncing] = useState(false)
   const [syncMsg, setSyncMsg] = useState<string | null>(null)
   const [version, setVersion] = useState(0)
 
-  const dash = useAsync(() => (me.days ? api.dashboard(range) : Promise.resolve(null)), [range, version, me.days])
-  const models = useAsync(() => (me.days ? api.models() : Promise.resolve(null)), [version, me.days])
-  const tips = useAsync(() => (me.days ? api.suggestions() : Promise.resolve(null)), [version, me.days])
-  const report = useAsync(() => (me.days ? api.report() : Promise.resolve(null)), [version, me.days])
+  // Only fetch what the open page needs, so Today stays fast.
+  const needs = (ids: string[]) => me.days > 0 && ids.includes(page)
+  const needDash = needs(['overview', 'sleep', 'recovery', 'activity', 'insights'])
+  const today = useAsync(() => (me.days ? api.today() : Promise.resolve(null)), [version, me.days])
+  const dash = useAsync(() => (needDash ? api.dashboard(range) : Promise.resolve(null)), [range, version, needDash])
+  const models = useAsync(() => (needs(['overview', 'models']) ? api.models() : Promise.resolve(null)),
+    [version, needs(['overview', 'models'])])
+  const tips = useAsync(() => (needs(['overview', 'suggestions']) ? api.suggestions() : Promise.resolve(null)),
+    [version, needs(['overview', 'suggestions'])])
+  const report = useAsync(() => (needs(['report']) ? api.report() : Promise.resolve(null)), [version, needs(['report'])])
 
   const sync = async () => {
     setSyncing(true); setSyncMsg(null)
@@ -98,6 +111,10 @@ function Shell({ me, reloadMe, onSignedOut }: { me: Me; reloadMe: () => void; on
       return syncing ? <Spinner label="Downloading your Oura history… this can take a minute." />
         : <div className="py-16 text-center text-sm text-muted">No data yet. Press <b>Sync</b> to import your Oura history.</div>
     }
+    if (page === 'today') {
+      if (today.error) return <ErrorBox error={today.error} />
+      return today.data ? <Today today={today.data} /> : <Spinner label="Looking at your data…" />
+    }
     if (page === 'report') {
       if (report.error) return <ErrorBox error={report.error} />
       return report.data ? <Report report={report.data} /> : <Spinner label="Analysing your data…" />
@@ -126,17 +143,13 @@ function Shell({ me, reloadMe, onSignedOut }: { me: Me; reloadMe: () => void; on
           <button className="ml-auto lg:hidden" onClick={() => setNavOpen(false)}><X className="h-5 w-5" /></button>
         </div>
         <nav className="space-y-1 px-3 py-2">
-          {NAV.map((n) => (
-            <button key={n.id} onClick={() => go(n.id)}
-              className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition ${page === n.id ? 'bg-sleep/15 text-slate-100' : 'text-muted hover:bg-panel-2 hover:text-slate-200'}`}>
-              <n.icon className={`h-4 w-4 ${page === n.id ? 'text-sleep' : ''}`} /> {n.label}
-              {n.id === 'suggestions' && tips.data && tips.data.filter((t) => t.priority === 'high').length > 0 && (
-                <span className="ml-auto rounded-full bg-rose-500/20 px-1.5 text-[10px] text-rose-300">
-                  {tips.data.filter((t) => t.priority === 'high').length}
-                </span>
-              )}
-            </button>
-          ))}
+          {NAV.map((n) => <NavItem key={n.id} n={n} active={page === n.id} onClick={() => go(n.id)} />)}
+          <button onClick={() => setMoreOpen((o) => !o)}
+            className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-xs text-muted hover:text-slate-300">
+            More <ChevronDown className={`ml-auto h-3.5 w-3.5 transition ${moreOpen || MORE.some((m) => m.id === page) ? 'rotate-180' : ''}`} />
+          </button>
+          {(moreOpen || MORE.some((m) => m.id === page)) &&
+            MORE.map((n) => <NavItem key={n.id} n={n} active={page === n.id} onClick={() => go(n.id)} />)}
         </nav>
         <div className="absolute inset-x-0 bottom-0 border-t border-line p-4 text-xs text-muted">
           {me.is_demo ? 'Demo account · sample data' : me.email ?? 'Connected to Oura'}
@@ -176,5 +189,15 @@ function Shell({ me, reloadMe, onSignedOut }: { me: Me; reloadMe: () => void; on
         <main className="mx-auto w-full max-w-[1500px] flex-1 p-4 md:p-8">{content()}</main>
       </div>
     </div>
+  )
+}
+
+
+function NavItem({ n, active, onClick }: { n: { label: string; icon: typeof Sun }; active: boolean; onClick: () => void }) {
+  return (
+    <button onClick={onClick}
+      className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition ${active ? 'bg-sleep/15 text-slate-100' : 'text-muted hover:bg-panel-2 hover:text-slate-200'}`}>
+      <n.icon className={`h-4 w-4 ${active ? 'text-sleep' : ''}`} /> {n.label}
+    </button>
   )
 }

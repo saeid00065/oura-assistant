@@ -15,7 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from . import analysis, auth, config, demo, evidence_engine, ml, report, research, suggestions
+from . import analysis, auth, config, demo, evidence_engine, ml, report, research, suggestions, today
 from .database import SessionLocal, get_db
 from .dataset import METRICS, build_daily_frame
 from .models import SyncRun, User
@@ -279,6 +279,17 @@ def personal_report(user: CurrentUser, db: DB) -> dict[str, Any]:
             if not evidence_engine.SPECIAL_POPULATION.search(p["title"].lower())
         ][:4]
     return rep
+
+
+@app.get("/api/today")
+def get_today(user: CurrentUser, db: DB) -> dict[str, Any]:
+    result = today.build_today(_require_data(db, user)["df"])
+    papers = research.by_slugs(db, {a["source"] for a in result["actions"]})
+    for a in result["actions"]:
+        p = papers.get(a.pop("source"))
+        a["source"] = {"label": f"{p['authors'].split(',')[0].split(' ')[0]} {p['year']}", "title": p["title"],
+                       "url": p["url"]} if p else None
+    return result
 
 
 @app.get("/api/evidence")

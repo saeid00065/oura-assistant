@@ -176,6 +176,7 @@ export const api = {
   models: () => request<Models>('/api/models'),
   suggestions: () => request<Suggestion[]>('/api/suggestions'),
   report: () => request<Report>('/api/report'),
+  today: () => request<Today>('/api/today'),
   research: (params: { q?: string; topic?: string; study_type?: string; source_type?: string; limit?: number }) => {
     const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v).map(([k, v]) => [k, String(v)]))
     return request<Paper[]>(`/api/research?${qs}`)
@@ -258,4 +259,18 @@ export interface EngineInfo {
 
 export const evidenceApi = {
   overview: () => request<{ engine: EngineInfo | null; concepts: ConceptSummary[] }>('/api/evidence'),
+}
+
+export interface TodayAction {
+  id: string; title: string; why: string
+  source: { label: string; title: string; url: string | null } | null
+}
+
+export interface Today {
+  day: string
+  fresh: boolean
+  status: { mood: 'good' | 'normal' | 'low'; advice: string; readiness: Num; usual_readiness: Num; sleep: string | null
+    sleep_vs_usual_min: Num }
+  actions: TodayAction[]
+  week: { night: string; hit: boolean | null }[]
 }
