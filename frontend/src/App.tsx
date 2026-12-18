@@ -77,9 +77,14 @@ function Shell({ me, reloadMe, onSignedOut }: { me: Me; reloadMe: () => void; on
     }
   }
 
-  // First visit after connecting: pull the user's history automatically.
+  // Pull new data automatically: on the first visit after connecting, whenever the last sync is
+  // older than 30 minutes, and again every 30 minutes while the dashboard stays open.
   useEffect(() => {
-    if (!me.is_demo && me.connected && me.days === 0 && !syncing) sync()
+    if (me.is_demo || !me.connected) return
+    const stale = !me.last_sync || Date.now() - new Date(me.last_sync).getTime() > 30 * 60_000
+    if (me.days === 0 || stale) sync()
+    const timer = window.setInterval(sync, 30 * 60_000)
+    return () => window.clearInterval(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 

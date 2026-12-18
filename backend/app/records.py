@@ -19,13 +19,18 @@ def upsert(db: Session, user: User, kind: str, docs: Iterable[dict[str, Any]]) -
             OuraRecord.user_id == user.id, OuraRecord.kind == kind,
             OuraRecord.oura_id.in_([str(d["id"]) for d in docs])))
     }
+    changed = False
     for d in docs:
         rec = existing.get(str(d["id"]))
         if rec:
-            rec.data, rec.day = d, d.get("day")
+            if rec.data != d:
+                rec.data, rec.day, changed = d, d.get("day"), True
         else:
             db.add(OuraRecord(user_id=user.id, kind=kind, oura_id=str(d["id"]), day=d.get("day"), data=d))
-    user.data_version += 1
+            changed = True
+    # Only new or revised documents invalidate the user's cached models.
+    if changed:
+        user.data_version += 1
     return len(docs)
 
 

@@ -1,8 +1,11 @@
 """FastAPI application: multi-user Oura sync, analytics, ML, suggestions and research library."""
 
+import asyncio
+import logging
 import threading
 from collections import OrderedDict
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
+from datetime import timedelta, timezone
 from typing import Annotated, Any
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
@@ -19,7 +22,9 @@ from .models import SyncRun, User
 from .oura_client import OuraAuthError
 from .security import (PKCE_COOKIE, SESSION_COOKIE, check_state, make_session, make_state, open_pkce,
                        read_session, seal_pkce)
-from .sync import sync_user
+from .sync import sync_stale_users, sync_user
+
+log = logging.getLogger(__name__)
 
 
 def run_migrations() -> None:
@@ -29,12 +34,30 @@ def run_migrations() -> None:
     command.upgrade(Config(str(config.BASE_DIR / "alembic.ini")), "head")
 
 
+async def auto_sync_loop(minutes: int) -> None:
+    """Keep every connected user's data fresh without them pressing Sync."""
+    while True:
+        try:
+            n = await asyncio.to_thread(sync_stale_users, timedelta(minutes=minutes))
+            if n:
+                log.info("Background sync refreshed %d user(s)", n)
+        except Exception:
+            log.exception("Background sync failed")
+        # Check often so a user is never more than a few minutes past their interval.
+        await asyncio.sleep(min(minutes, 10) * 60)
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     run_migrations()
     with SessionLocal() as db:
         research.seed(db)
+    task = asyncio.create_task(auto_sync_loop(config.AUTO_SYNC_MINUTES)) if config.AUTO_SYNC_MINUTES > 0 else None
     yield
+    if task:
+        task.cancel()
+        with suppress(asyncio.CancelledError):
+            await task
 
 
 app = FastAPI(title="Oura Assistant API", version="0.2.0", lifespan=lifespan)
@@ -172,7 +195,7 @@ def me(user: CurrentUser, db: DB) -> dict[str, Any]:
         "email": user.email,
         "is_demo": user.is_demo,
         "connected": conn is not None,
-        "last_sync": (conn.last_sync_at.isoformat() if conn and conn.last_sync_at else None),
+        "last_sync": (conn.last_sync_at.replace(tzinfo=timezone.utc).isoformat() if conn and conn.last_sync_at else None),
         "last_sync_status": last_run.status if last_run else None,
         "last_sync_error": conn.last_sync_error if conn else None,
         "days": int(len(df)),

@@ -35,3 +35,5 @@ FRONTEND_DIST = BASE_DIR.parent / "frontend" / "dist"
 
 # How far back a user's first sync downloads.
 DEFAULT_SYNC_DAYS = int(os.getenv("DEFAULT_SYNC_DAYS", "365"))
+# Background sync: every connected user is refreshed once their last sync is this old (0 disables it).
+AUTO_SYNC_MINUTES = int(os.getenv("AUTO_SYNC_MINUTES", "60"))

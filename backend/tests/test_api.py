@@ -7,6 +7,7 @@ import pytest
 
 _tmp = tempfile.mkdtemp()
 os.environ["DATABASE_URL"] = f"sqlite:///{Path(_tmp, 'test.db').as_posix()}"
+os.environ["AUTO_SYNC_MINUTES"] = "0"
 
 from fastapi.testclient import TestClient  # noqa: E402
 
@@ -163,3 +164,31 @@ def test_pubmed_parser():
 def test_research_pagination(client):
     page = client.get("/api/research", params={"limit": 5}).json()
     assert len(page) == 5 and page[0]["curated"]
+
+
+def test_unchanged_documents_do_not_invalidate_models(client):
+    from app import records
+    from app.database import SessionLocal
+    from app.models import User
+
+    with SessionLocal() as db:
+        user = User(is_demo=True)
+        db.add(user)
+        db.commit()
+        doc = {"id": "x1", "day": "2026-01-01", "score": 80}
+        records.upsert(db, user, "daily_sleep", [doc])
+        db.commit()
+        version = user.data_version
+        records.upsert(db, user, "daily_sleep", [dict(doc)])
+        assert user.data_version == version
+        records.upsert(db, user, "daily_sleep", [{**doc, "score": 82}])
+        assert user.data_version == version + 1
+
+
+def test_background_sync_skips_demo_and_fresh_users(client):
+    from datetime import timedelta
+
+    from app.sync import sync_stale_users
+
+    # The test database only holds demo users, so nothing is synced or contacted.
+    assert sync_stale_users(timedelta(minutes=60)) == 0
